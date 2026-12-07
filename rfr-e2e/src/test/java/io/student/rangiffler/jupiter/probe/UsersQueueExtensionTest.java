@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.fail;
 import static org.junit.platform.engine.discovery.DiscoverySelectors.selectClass;
 
 import io.student.rangiffler.data.TestUser;
-import io.student.rangiffler.data.StaticUserFixture;
+import io.student.rangiffler.data.fixture.StaticUserFixture;
 import io.student.rangiffler.jupiter.annotation.ProbeTarget;
 import io.student.rangiffler.jupiter.annotation.StaticUser;
 import io.student.rangiffler.jupiter.condition.ProbeTargetCondition;

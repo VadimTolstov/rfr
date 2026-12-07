@@ -63,7 +63,8 @@ E2E-тесты Rangiffler: JUnit Jupiter 6.1.3, Playwright Java 1.63, Allure 3 �
 |---|---|
 | `config` | `TestConfig` |
 | `jupiter` | интеграция с JUnit: `annotation` (`@UiTest`, `@User`, `@ProbeTarget`), `extension` (`BrowserOptions`, `UserExtension`), `condition` (`ProbeTargetCondition`), `probe` (`UserExtensionTest`) |
-| `data` | `TestUser`, `UserRequest`, `UserFixture`, `TearDown`, `SingleUserFixture`, `UserWithRelationsFixture`, `Relation` и `StaticUserFixture` |
+| `data` | `TestUser`, `TearDown` |
+| `data.fixture` | `UserRequest`, `UserFixture`, `SingleUserFixture`, `UserWithRelationsFixture`, `Relation` и `StaticUserFixture` |
 | `data.db` | `Databases` с ленивыми Hikari-пулами (максимум четыре соединения на схему), `Jdbc`, модели и операции для профилей, учётных записей и связей |
 | `utils` | `RandomDataUtils` — генерация тестовых имён и паролей |
 | `ui` | `page` — Page Objects, `component` — общие части страниц |

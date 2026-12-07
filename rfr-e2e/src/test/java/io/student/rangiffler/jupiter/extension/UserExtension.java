@@ -1,9 +1,9 @@
 package io.student.rangiffler.jupiter.extension;
 
 import io.student.rangiffler.data.TestUser;
-import io.student.rangiffler.data.UserFixture;
+import io.student.rangiffler.data.fixture.UserFixture;
+import io.student.rangiffler.data.fixture.UserRequest;
 import io.student.rangiffler.jupiter.annotation.User;
-import io.student.rangiffler.data.UserRequest;
 import java.lang.reflect.Method;
 import java.util.List;
 import org.junit.jupiter.api.extension.BeforeEachCallback;
