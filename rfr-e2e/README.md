@@ -19,7 +19,7 @@ E2E-тесты Rangiffler: JUnit Jupiter 6.1.3, Playwright Java 1.63, Allure 3 �
 
 Задача `:rfr-e2e:test` по умолчанию исключает тесты с тегом `ui`. Фильтр `--tests` позволяет запустить выбранный UI-тест напрямую. Браузерная проба `BrowserDimensionsTest` работает без стенда.
 
-На общей тестовой БД исключай `RegistrationTest` из общих прогонов. Его очистка по `username` может удалить чужие записи.
+Задачи `test` и `e2e` исключают мишени `@ProbeTarget` по тегу `probe-target`, в том числе при использовании `--tests`. Проверяющие тесты запускают эти мишени через отдельный запрос `EngineTestKit`.
 
 Задача `e2e` запускает только UI-тесты и включает `rfr.standCheck` и `rfr.migrationCheck`. `StandReadinessExtension` ждёт доступности MySQL, auth, API и фронтенда, затем `StandSchemaExtension` проверяет миграции. Ожидание выполняется внутри Jupiter через `SuiteExtension`; зависимости задачи `e2e` от `waitForStand` больше нет. Расширение не запускает и не перезапускает сервисы.
 
