@@ -1,11 +1,10 @@
 package io.student.rangiffler.jupiter.extension;
 
-import com.microsoft.playwright.BrowserContext;
 import com.microsoft.playwright.Tracing;
+import com.microsoft.playwright.impl.junit.BrowserContextExtension;
 import io.qameta.allure.Allure;
 import io.qameta.allure.AttachmentOptions;
-import org.jspecify.annotations.NonNull;
-import org.junit.jupiter.api.extension.AfterTestExecutionCallback;
+import org.junit.jupiter.api.extension.AfterEachCallback;
 import org.junit.jupiter.api.extension.BeforeEachCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
 
@@ -15,47 +14,39 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-public final class BrowserTraceExtension implements BeforeEachCallback, AfterTestExecutionCallback {
+/** Publishes a trace of the UI test lifecycle to Allure when an exception is recorded. */
+public final class BrowserTraceExtension implements BeforeEachCallback, AfterEachCallback {
+    private static final ExtensionContext.Namespace NAMESPACE = ExtensionContext.Namespace.create(BrowserTraceExtension.class);
 
     @Override
-    public void beforeEach(@NonNull ExtensionContext context) throws Exception {
-        invokeWithBrowserContext(context, "tracing");
-    }
-
-    private void tracing(BrowserContext browserContext) {
-        browserContext.tracing().start(new Tracing.StartOptions().setScreenshots(true).setSnapshots(true));
+    public void beforeEach(ExtensionContext context) {
+        Tracing tracing = BrowserContextExtension.getOrCreateBrowserContext(context).tracing();
+        tracing.start(new Tracing.StartOptions().setScreenshots(true).setSnapshots(true).setSources(true));
+        context.getStore(NAMESPACE).put(Tracing.class, tracing);
     }
 
     @Override
-    public void afterTestExecution(ExtensionContext context) throws Exception {
-        boolean isEmptyException = context.getExecutionException().isEmpty();
-        if (isEmptyException) {
-            invokeWithBrowserContext(context, "stopTracing");
+    public void afterEach(ExtensionContext context) throws IOException {
+        Tracing tracing = context.getStore(NAMESPACE).remove(Tracing.class, Tracing.class);
+        if (tracing == null) {
+            return;
+        }
+        if (context.getExecutionException().isEmpty()) {
+            tracing.stop();
         } else {
-            invokeWithBrowserContext(context, "saveTracing");
+            saveTracing(tracing);
         }
     }
 
-    private void stopTracing(BrowserContext browserContext) {
-        browserContext.tracing().stop();
-    }
-
-    private void saveTracing(BrowserContext browserContext) throws IOException {
+    private void saveTracing(Tracing tracing) throws IOException {
         Path file = File.createTempFile("playwright-trace-", ".zip").toPath();
         try {
-            browserContext.tracing().stop(new Tracing.StopOptions().setPath(file));
+            tracing.stop(new Tracing.StopOptions().setPath(file));
             try (InputStream inputStream = Files.newInputStream(file)) {
                 Allure.attachment("Playwright trace", "application/zip", inputStream, AttachmentOptions.withFileExtension("zip"));
             }
         } finally {
             Files.deleteIfExists(file);
         }
-    }
-
-
-    private void invokeWithBrowserContext(ExtensionContext context, String tracing) throws NoSuchMethodException {
-        context.getExecutableInvoker().invoke(
-                BrowserTraceExtension.class.getDeclaredMethod(tracing, BrowserContext.class), this
-        );
     }
 }
