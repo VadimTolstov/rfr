@@ -59,6 +59,9 @@ def commit = providers.exec {
 }.standardOutput.asText.map { it.trim() }
 
 tasks.withType(Test).configureEach {
+    environment 'PLAYWRIGHT_JAVA_SRC', providers.environmentVariable('PLAYWRIGHT_JAVA_SRC').getOrElse(
+            sourceSets.test.java.srcDirs.collect { it.absolutePath }.join(File.pathSeparator)
+    )
     systemProperties rfrSystemProperties
     if (!rfrSystemProperties.containsKey('rfr.commit')) {
         systemProperty 'rfr.commit', commit.get()
