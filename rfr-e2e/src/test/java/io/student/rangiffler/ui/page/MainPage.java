@@ -32,6 +32,13 @@ public final class MainPage {
     return this;
   }
 
+  @Step("Проверить, что авторизованному пользователю доступны карта и профиль")
+  public MainPage checkThatMainElementsVisible() {
+    PlaywrightAssertions.assertThat(travelsMap).isVisible();
+    PlaywrightAssertions.assertThat(profileLink).isVisible();
+    return this;
+  }
+
   @Step("Открыть профиль пользователя")
   public ProfilePage clickProfile() {
     profileLink.click();

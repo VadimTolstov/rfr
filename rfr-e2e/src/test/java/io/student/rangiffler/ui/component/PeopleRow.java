@@ -28,8 +28,8 @@ final class PeopleRow {
     checkRelationship(Set.of(Action.CANCEL), 1);
   }
 
-  void clickAdd() {
-    Action.ADD.button(row).click();
+  void click(Action action) {
+    action.button(row).click();
   }
 
   void checkInvitationSent() {

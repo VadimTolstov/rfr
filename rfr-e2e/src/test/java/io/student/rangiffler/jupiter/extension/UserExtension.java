@@ -5,32 +5,25 @@ import io.student.rangiffler.data.fixture.UserFixture;
 import io.student.rangiffler.data.fixture.UserRequest;
 import io.student.rangiffler.jupiter.annotation.User;
 import java.lang.reflect.Method;
-import java.util.List;
 import org.junit.jupiter.api.extension.BeforeEachCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.api.extension.ParameterContext;
 import org.junit.jupiter.api.extension.ParameterResolutionException;
 import org.junit.jupiter.api.extension.ParameterResolver;
 
+/** Prepares annotated users and resolves the TestUser parameters owned by Jupiter. */
 public final class UserExtension implements BeforeEachCallback, ParameterResolver {
     private static final ExtensionContext.Namespace NAMESPACE = ExtensionContext.Namespace.create(UserExtension.class);
 
     @Override
     public void beforeEach(ExtensionContext context) {
-        Method method = context.getTestMethod()
-                .orElseThrow(() -> new ParameterResolutionException("Test method was not found for " + context.getDisplayName()));
-        List<Integer> indexes = UserParameters.indexes(method, User.class);
-        if (indexes.isEmpty()) {
+        if (context.getTestMethod().isEmpty()) {
             return;
         }
-        ExtensionContext.Store store = context.getStore(NAMESPACE);
-        for (int index : indexes) {
-            String key = storeKey(context, index);
-            if (store.get(key) == null) {
-                User annotation = method.getParameters()[index].getAnnotation(User.class);
-                UserFixture fixture = new UserRequest(annotation).fixture();
-                store.put(key, fixture);
-                fixture.create();
+        var parameters = context.getRequiredTestMethod().getParameters();
+        for (int index = 0; index < parameters.length; index++) {
+            if (parameters[index].isAnnotationPresent(User.class)) {
+                prepare(context, index, parameters[index].getAnnotation(User.class));
             }
         }
     }
@@ -43,15 +36,29 @@ public final class UserExtension implements BeforeEachCallback, ParameterResolve
 
     @Override
     public TestUser resolveParameter(ParameterContext parameterContext, ExtensionContext extensionContext) {
-        UserFixture fixture = extensionContext.getStore(NAMESPACE)
-                .get(storeKey(extensionContext, parameterContext.getIndex()), UserFixture.class);
+        return user(extensionContext, parameterContext.getIndex());
+    }
+
+    public static TestUser user(ExtensionContext context, int index) {
+        UserFixture fixture = context.getStore(NAMESPACE).get(storeKey(context, index), UserFixture.class);
         if (fixture == null) {
-            throw new ParameterResolutionException("User fixture was not created for test " + extensionContext.getDisplayName());
+            throw new ParameterResolutionException("User fixture was not created for parameter " + index + " of "
+                    + context.getTestMethod().map(Method::toGenericString).orElseGet(context::getDisplayName));
         }
         return fixture.user();
     }
 
-    private String storeKey(ExtensionContext context, int parameterIndex) {
-        return context.getUniqueId() + ":" + parameterIndex;
+    private void prepare(ExtensionContext context, int index, User annotation) {
+        ExtensionContext.Store store = context.getStore(NAMESPACE);
+        String key = storeKey(context, index);
+        if (store.get(key) == null) {
+            UserFixture fixture = new UserRequest(annotation).fixture();
+            store.put(key, fixture);
+            fixture.create();
+        }
+    }
+
+    private static String storeKey(ExtensionContext context, int index) {
+        return context.getUniqueId() + ":" + index;
     }
 }

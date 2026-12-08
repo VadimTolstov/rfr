@@ -5,7 +5,6 @@ import com.microsoft.playwright.Locator.FilterOptions;
 import com.microsoft.playwright.Locator.GetByRoleOptions;
 import com.microsoft.playwright.Locator.GetByTextOptions;
 import com.microsoft.playwright.Page;
-import com.microsoft.playwright.Response;
 import com.microsoft.playwright.options.AriaRole;
 import io.qameta.allure.Step;
 import io.student.rangiffler.ui.component.PeopleRow.Action;
@@ -67,17 +66,37 @@ public final class PeopleTable {
     @Step("Найти в таблице пользователя: {username}")
     public PeopleTable searchPeople(String username) {
         panel.getByRole(AriaRole.TEXTBOX, new GetByRoleOptions().setName("search people").setExact(true)).fill(username);
-        page.waitForResponse(response -> isGraphQlResponse(response, "GetPeople"),
-                () -> panel.getByRole(AriaRole.BUTTON, new GetByRoleOptions().setName("search").setExact(true)).click()
-        );
+        panel.getByRole(AriaRole.BUTTON, new GetByRoleOptions().setName("search").setExact(true)).click();
         return this;
     }
 
     @Step("Нажать Add в строке пользователя: {username}")
     public PeopleTable clickAddUser(String username) {
-        page.waitForResponse(response -> isGraphQlResponse(response, "FriendshipAction"),
-                row(username)::clickAdd
-        );
+        row(username).click(Action.ADD);
+        return this;
+    }
+
+    @Step("Принять заявку от пользователя {username}")
+    public PeopleTable clickAccept(String username) {
+        row(username).click(Action.ACCEPT);
+        return this;
+    }
+
+    @Step("Отклонить заявку от пользователя {username}")
+    public PeopleTable clickDecline(String username) {
+        row(username).click(Action.DECLINE);
+        return this;
+    }
+
+    @Step("Отозвать заявку пользователю {username}")
+    public PeopleTable clickCancel(String username) {
+        row(username).click(Action.CANCEL);
+        return this;
+    }
+
+    @Step("Удалить пользователя {username} из друзей")
+    public PeopleTable clickRemove(String username) {
+        row(username).click(Action.REMOVE);
         return this;
     }
 
@@ -95,10 +114,5 @@ public final class PeopleTable {
 
     private Locator rows() {
         return panel.getByTestId("people-row");
-    }
-
-    private boolean isGraphQlResponse(Response response, String operation) {
-        String body = response.request().postData();
-        return response.url().contains("/graphql") && body != null && body.contains(operation);
     }
 }

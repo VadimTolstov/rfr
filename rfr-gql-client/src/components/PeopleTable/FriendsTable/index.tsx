@@ -1,7 +1,6 @@
 import {useState} from "react";
 import {PeopleTable} from "..";
 import {useGetFriends} from "../../../hooks/useGetFriends";
-import {QueryErrorAlert} from "../../QueryErrorAlert";
 
 export const FriendsTable = () => {
     const [page, setPage] = useState(0);
@@ -12,24 +11,19 @@ export const FriendsTable = () => {
         setPage(0);
     }
 
-    const {data, error, hasNextPage, hasPreviousPage, refetch} = useGetFriends({page, search});
-
-    const onSearchSubmit = () => {
-        refetch();
-    }
+    const {data, loading, error, hasNextPage, hasPreviousPage, refetch} = useGetFriends({page, search});
 
     return (
-        <>
-        <QueryErrorAlert error={error} onRetry={() => refetch()}/>
         <PeopleTable
             data={data}
+            loading={loading}
+            error={error}
             page={page}
             setPage={setPage}
             hasNextPage={hasNextPage}
             hasPreviousPage={hasPreviousPage}
             setSearch={handleInputSearch}
-            onSearchSubmit={onSearchSubmit}
+            onRefresh={() => refetch()}
         />
-        </>
     )
 }

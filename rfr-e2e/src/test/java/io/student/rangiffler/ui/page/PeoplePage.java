@@ -7,22 +7,44 @@ import com.microsoft.playwright.options.AriaRole;
 import io.qameta.allure.Step;
 import io.student.rangiffler.config.TestConfig;
 import io.student.rangiffler.ui.component.PeopleTable;
+import io.student.rangiffler.ui.component.Snackbar;
 
 public final class PeoplePage {
   public static final String URL = TestConfig.frontUrl() + "/people";
 
+  private final Page page;
   private final Locator friendsTab;
   private final Locator allPeopleTab;
   private final Locator incomeInvitationsTab;
   private final Locator outcomeInvitationsTab;
   private final PeopleTable table;
+  private final Snackbar notification;
 
   public PeoplePage(Page page) {
+    this.page = page;
     friendsTab = page.getByRole(AriaRole.TAB, new GetByRoleOptions().setName("Friends").setExact(true));
     allPeopleTab = page.getByRole(AriaRole.TAB, new GetByRoleOptions().setName("All People").setExact(true));
     incomeInvitationsTab = page.getByRole(AriaRole.TAB, new GetByRoleOptions().setName("Income invitations").setExact(true));
     outcomeInvitationsTab = page.getByRole(AriaRole.TAB, new GetByRoleOptions().setName("Outcome invitations").setExact(true));
     table = new PeopleTable(page);
+    notification = new Snackbar(page);
+  }
+
+  @Step("Переключиться на окно со списком пользователей")
+  public PeoplePage activate() {
+    page.bringToFront();
+    return this;
+  }
+
+  @Step("Перезагрузить страницу пользователей")
+  public PeoplePage reload() {
+    page.reload();
+    return this;
+  }
+
+  @Step("Закрыть окно со списком пользователей")
+  public void closeWindow() {
+    page.close();
   }
 
   @Step("Открыть вкладку друзей")
@@ -113,5 +135,50 @@ public final class PeoplePage {
   public PeoplePage checkThatInvitationWasSent(String username) {
     table.checkThatInvitationWasSent(username);
     return this;
+  }
+
+  @Step("Принять заявку от пользователя {username}")
+  public PeoplePage clickAccept(String username) {
+    table.clickAccept(username);
+    return this;
+  }
+
+  @Step("Отклонить заявку от пользователя {username}")
+  public PeoplePage clickDecline(String username) {
+    table.clickDecline(username);
+    return this;
+  }
+
+  @Step("Отозвать заявку пользователю {username}")
+  public PeoplePage clickCancel(String username) {
+    table.clickCancel(username);
+    return this;
+  }
+
+  @Step("Удалить пользователя {username} из друзей")
+  public PeoplePage clickRemove(String username) {
+    table.clickRemove(username);
+    return this;
+  }
+
+  @Step("Проверить уведомление о результате действия")
+  public PeoplePage checkThatNotification(Notification message) {
+    notification.checkThatMessageIsVisible(message.text);
+    return this;
+  }
+
+  /** Represents the app's success messages for friendship actions. */
+  public enum Notification {
+    INVITATION_SENT("Invitation sent"),
+    INVITATION_ACCEPTED("Invitation accepted"),
+    INVITATION_DECLINED("Invitation declined"),
+    INVITATION_CANCELLED("Invitation cancelled"),
+    FRIEND_DELETED("Friend deleted");
+
+    private final String text;
+
+    Notification(String text) {
+      this.text = text;
+    }
   }
 }

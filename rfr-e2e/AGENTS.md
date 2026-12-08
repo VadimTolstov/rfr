@@ -97,6 +97,7 @@
 ## Правила тестов
 
 - Для UI-классов используй составную аннотацию `@UiTest`. Она включает тег `ui` и `@UsePlaywright(BrowserOptions.class)`. Playwright передаёт `Page` как параметр теста.
+- Для дополнительного контекста используй `@Session GuestSession` или `@Session @User UserSession`. Основной контекст принадлежит `@UsePlaywright`, дополнительный создаёт `SessionExtension` и закрывает фикстура из `session/fixture` через Store.
 - `@User TestUser user` использует `UserRequest`, композицию `UserFixture` и очистку через JUnit Store; не создавай те же записи вручную.
 - `UserFixture` реализует `AutoCloseable`; JUnit закрывает ресурсы Store благодаря `junit.jupiter.extensions.store.close.autocloseable.enabled=true`.
 - Пользователей и связи создавай через фикстуры, не хардкодь логины, пароли, URL и тестовые данные.
