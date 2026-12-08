@@ -4,6 +4,7 @@ import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Page.GetByLabelOptions;
 import com.microsoft.playwright.Page.GetByRoleOptions;
+import com.microsoft.playwright.Page.GetByTextOptions;
 import com.microsoft.playwright.assertions.PlaywrightAssertions;
 import com.microsoft.playwright.options.AriaRole;
 import io.qameta.allure.Step;
@@ -68,9 +69,14 @@ public final class ProfilePage {
 
   @Step("Сохранить профиль")
   public ProfilePage clickSave() {
-    page.waitForResponse(response -> response.url().contains("/graphql")
-        && response.request().postData() != null
-        && response.request().postData().contains("UpdateUser"), saveButton::click);
+    saveButton.click();
+    return this;
+  }
+
+  @Step("Проверить уведомление об успешном сохранении профиля")
+  public ProfilePage checkThatProfileWasSaved() {
+    PlaywrightAssertions.assertThat(page.getByText("Your profile is successfully updated",
+        new GetByTextOptions().setExact(true))).isVisible();
     return this;
   }
 
