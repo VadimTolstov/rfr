@@ -44,10 +44,15 @@ public final class LoginPage {
     return new RegistrationPage(page);
   }
 
-  @Step("Заполнить форму входа: {username} / {password}")
+  @Step("Заполнить форму входа для {username}")
   public LoginPage fillLoginForm(String username, String password) {
     credentialsForm.fillLoginCredentials(username, password);
     return this;
+  }
+
+  @Step("Войти в Rangiffler как {username}")
+  public MainPage loginAs(String username, String password) {
+    return fillLoginForm(username, password).clickSignIn();
   }
 
   @Step("Войти в Rangiffler")

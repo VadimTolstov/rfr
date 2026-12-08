@@ -131,6 +131,13 @@ public final class PeoplePage {
     return this;
   }
 
+  @Step("Отправить заявку в друзья пользователю {username}")
+  public PeoplePage sendInvitationTo(String username) {
+    return clickAllPeopleTab()
+        .searchPeople(username)
+        .clickAddUser(username);
+  }
+
   @Step("Проверить, что заявка отправлена пользователю: {username}")
   public PeoplePage checkThatInvitationWasSent(String username) {
     table.checkThatInvitationWasSent(username);
