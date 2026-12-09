@@ -79,3 +79,53 @@ Call log:
 ```powershell
 .\gradlew.bat :rfr-e2e:e2e --tests '*LogoutIsolationTest' --tests '*LoginNegativeTest' --tests '*RegistrationTest' --tests '*MainPageTest' --tests '*FriendshipActionsTest' --tests '*ProfileTest' --tests '*MyTravelsMockTest'
 ```
+
+## Б3. Trace второго контекста
+
+`SessionExtension` запускает отдельную трассировку для каждого `BrowserContext` до входа через UI и сохраняет её по ключу `trace-<index>`. В `afterTestExecution` расширение останавливает трассировки и прикладывает ZIP при ошибке. Основной trace при падении тела теста завершается в `afterTestExecution`, а `afterEach` сохраняет основной trace при сбоях подготовки или очистки.
+
+Правило 7 `rfr-test-review` дополнено двумя предложениями. В JUnit 6.1.3 Store закрывается при очистке контекста до события `executionFinished`, в котором Allure 3.0.0 записывает результат. Публикация в `afterTestExecution` выполняется до закрытия браузерного контекста, когда ошибка сценария уже доступна.
+
+### Проверки
+
+9 декабря 2026 года на локальном стенде прошли компиляция через `check-code.bat` и проверка skill через `quick_validate.py`. В целевом зелёном прогоне прошли 8 тестов, новых ZIP в Allure не появилось.
+
+```powershell
+.\gradlew.bat :rfr-e2e:e2e --tests '*LogoutIsolationTest' --tests '*FriendshipActionsTest' --tests '*MainPageTest'
+```
+
+Четыре временные JUnit-пробы намеренно упали. После проверки код проб убран.
+
+| Сбой | Фактический результат |
+|---|---|
+| `@BeforeEach` | Один основной trace |
+| `@AfterEach` | Один основной trace |
+| `@Test` с двумя дополнительными контекстами | Основной trace и два отдельных вложения для сессий 1 и 2 |
+| Экспорт trace при падении `@Test` | Исходный `AssertionError` остался основной ошибкой, ошибка экспорта записана как `Suppressed` |
+
+```powershell
+.\gradlew.bat :rfr-e2e:e2e --tests '*TraceBeforeEachFailureProbe' --tests '*TraceAfterEachFailureProbe' --tests '*TraceMultipleSessionsFailureProbe' --tests '*TraceExportFailureProbe'
+```
+
+### Красная проверка Б2
+
+В `6186301` последняя проверка временно ожидала, что у Bob нет друзей. `LogoutIsolationTest.java:30` упал на `checkThatFriendsAreEmpty()` с сообщением `AssertionFailedError: Locator expected to be visible`. В результате теста Allure появились ровно два ZIP-вложения.
+
+| Вложение | Файл в `rfr-e2e/build/allure-results` |
+|---|---|
+| `Playwright trace` | `d1bc2a60-2d1c-46ee-936e-049f00f5962b-attachment.zip` |
+| `Playwright trace (session 1)` | `9b68fa50-3e3d-4ad8-ac33-57e91f2ab058-attachment.zip` |
+
+```powershell
+.\gradlew.bat :rfr-e2e:showTrace '-Ptrace=rfr-e2e/build/allure-results/9b68fa50-3e3d-4ad8-ac33-57e91f2ab058-attachment.zip'
+```
+
+Архив сессии открыт через `showTrace`. Снимок для PR сделан через Playwright MCP в том же локальном Trace Viewer и показывает выбор Friends и строку друга. [Скриншот шага во втором окне](b3-session-trace.png).
+
+Реализация Б3 сохранена в `e691969`. Коммит `7444c1c`, созданный через `git revert 6186301`, восстановил правильное ожидание. Красный и контрольный прогоны выполнены одной командой. После отката один тест прошёл, новых ZIP в Allure не появилось.
+
+```powershell
+.\gradlew.bat :rfr-e2e:e2e --tests '*LogoutIsolationTest'
+```
+
+Независимое ревью отложено до отдельной команды.
