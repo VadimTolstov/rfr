@@ -118,7 +118,11 @@ public final class SessionExtensionTest {
         .configurationParameter("junit.jupiter.execution.parallel.enabled", "false")
         .execute());
     // Playwright 1.63 retains the closed Playwright instance in its ThreadLocal after an engine run.
-    Thread.ofVirtual().name("session-probe-" + target.getSimpleName()).start(execution);
+    // Nested failures must not attach traces to the enclosing Allure test.
+    Thread.ofVirtual()
+        .inheritInheritableThreadLocals(false)
+        .name("session-probe-" + target.getSimpleName())
+        .start(execution);
     try {
       EngineExecutionResults results = execution.get(3, TimeUnit.MINUTES);
       assertEquals(0, results.containerEvents().failed().count(), () -> results.containerEvents().failed().list().toString());

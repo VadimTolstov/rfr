@@ -45,7 +45,7 @@ public final class BrowserTraceExtension implements BeforeEachCallback, AfterTes
 
     static void stop(Tracing tracing, String attachment, ExtensionContext context) throws IOException {
         Optional<Throwable> failure = context.getExecutionException();
-        if (failure.isEmpty()) {
+        if (failure.isEmpty() || Allure.getLifecycle().getCurrentRootKey().isEmpty()) {
             tracing.stop();
             return;
         }
