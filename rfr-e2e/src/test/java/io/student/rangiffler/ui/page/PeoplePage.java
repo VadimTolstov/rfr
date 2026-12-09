@@ -12,6 +12,11 @@ import io.student.rangiffler.ui.component.Snackbar;
 public final class PeoplePage {
   public static final String URL = TestConfig.frontUrl() + "/people";
 
+  private static final String FRIENDS = "Friends";
+  private static final String ALL_PEOPLE = "All People";
+  private static final String INCOME_INVITATIONS = "Income invitations";
+  private static final String OUTCOME_INVITATIONS = "Outcome invitations";
+
   private final Page page;
   private final Locator friendsTab;
   private final Locator allPeopleTab;
@@ -22,10 +27,10 @@ public final class PeoplePage {
 
   public PeoplePage(Page page) {
     this.page = page;
-    friendsTab = page.getByRole(AriaRole.TAB, new GetByRoleOptions().setName("Friends").setExact(true));
-    allPeopleTab = page.getByRole(AriaRole.TAB, new GetByRoleOptions().setName("All People").setExact(true));
-    incomeInvitationsTab = page.getByRole(AriaRole.TAB, new GetByRoleOptions().setName("Income invitations").setExact(true));
-    outcomeInvitationsTab = page.getByRole(AriaRole.TAB, new GetByRoleOptions().setName("Outcome invitations").setExact(true));
+    friendsTab = page.getByRole(AriaRole.TAB, new GetByRoleOptions().setName(FRIENDS).setExact(true));
+    allPeopleTab = page.getByRole(AriaRole.TAB, new GetByRoleOptions().setName(ALL_PEOPLE).setExact(true));
+    incomeInvitationsTab = page.getByRole(AriaRole.TAB, new GetByRoleOptions().setName(INCOME_INVITATIONS).setExact(true));
+    outcomeInvitationsTab = page.getByRole(AriaRole.TAB, new GetByRoleOptions().setName(OUTCOME_INVITATIONS).setExact(true));
     table = new PeopleTable(page);
     notification = new Snackbar(page);
   }

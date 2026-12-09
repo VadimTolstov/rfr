@@ -7,9 +7,15 @@ import com.microsoft.playwright.assertions.PlaywrightAssertions;
 import com.microsoft.playwright.options.AriaRole;
 import io.qameta.allure.Step;
 import io.student.rangiffler.config.TestConfig;
+import io.student.rangiffler.ui.component.HeaderComponent;
 
 public final class MainPage {
   public static final String URL = TestConfig.frontUrl() + "/";
+
+  private static final String TRAVELS_MAP = "Travels map";
+  private static final String PROFILE = "Profile";
+  private static final String PEOPLE = "People";
+  private static final String MY_MAP = "My map";
 
   private final Page page;
   private final Locator travelsMap;
@@ -19,11 +25,11 @@ public final class MainPage {
 
   public MainPage(Page page) {
     this.page = page;
-    travelsMap = page.getByRole(AriaRole.HEADING, new GetByRoleOptions().setName("Travels map"));
+    travelsMap = page.getByRole(AriaRole.HEADING, new GetByRoleOptions().setName(TRAVELS_MAP));
     profileLink = page.getByRole(AriaRole.BANNER)
-        .getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName("Profile").setExact(true));
-    peopleLink = page.getByRole(AriaRole.LINK, new GetByRoleOptions().setName("People").setExact(true));
-    mapLink = page.getByRole(AriaRole.LINK, new GetByRoleOptions().setName("My map").setExact(true));
+        .getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName(PROFILE).setExact(true));
+    peopleLink = page.getByRole(AriaRole.LINK, new GetByRoleOptions().setName(PEOPLE).setExact(true));
+    mapLink = page.getByRole(AriaRole.LINK, new GetByRoleOptions().setName(MY_MAP).setExact(true));
   }
 
   @Step("Проверить, что карта путешествий отображается")
@@ -37,6 +43,11 @@ public final class MainPage {
     PlaywrightAssertions.assertThat(travelsMap).isVisible();
     PlaywrightAssertions.assertThat(profileLink).isVisible();
     return this;
+  }
+
+  @Step("Выйти из аккаунта")
+  public LandingPage clickLogout() {
+    return new HeaderComponent(page).clickLogout();
   }
 
   @Step("Открыть профиль пользователя")

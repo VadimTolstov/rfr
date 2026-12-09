@@ -17,6 +17,11 @@ import java.util.Base64;
 public final class ProfilePage {
   public static final String URL = TestConfig.frontUrl() + "/profile";
 
+  private static final String LOCATION = "Location";
+  private static final String AVATAR_ACCESSIBLE_NAME = "";
+  private static final String SAVE = "Save";
+  private static final String RESET = "Reset";
+
   private final Page page;
   private final Locator firstNameInput;
   private final Locator surnameInput;
@@ -30,12 +35,12 @@ public final class ProfilePage {
     this.page = page;
     firstNameInput = page.getByLabel("First Name", new GetByLabelOptions().setExact(true));
     surnameInput = page.getByLabel("Surname", new GetByLabelOptions().setExact(true));
-    locationSelect = page.getByRole(AriaRole.COMBOBOX, new GetByRoleOptions().setName("Location").setExact(true));
+    locationSelect = page.getByRole(AriaRole.COMBOBOX, new GetByRoleOptions().setName(LOCATION).setExact(true));
     avatarInput = page.getByLabel("Update avatar", new GetByLabelOptions().setExact(true));
     avatarImage = page.getByRole(AriaRole.MAIN).getByRole(AriaRole.IMG,
-        new Locator.GetByRoleOptions().setName("").setExact(true));
-    saveButton = page.getByRole(AriaRole.BUTTON, new GetByRoleOptions().setName("Save").setExact(true));
-    resetButton = page.getByRole(AriaRole.BUTTON, new GetByRoleOptions().setName("Reset").setExact(true));
+        new Locator.GetByRoleOptions().setName(AVATAR_ACCESSIBLE_NAME).setExact(true));
+    saveButton = page.getByRole(AriaRole.BUTTON, new GetByRoleOptions().setName(SAVE).setExact(true));
+    resetButton = page.getByRole(AriaRole.BUTTON, new GetByRoleOptions().setName(RESET).setExact(true));
   }
 
   @Step("Открыть профиль пользователя")

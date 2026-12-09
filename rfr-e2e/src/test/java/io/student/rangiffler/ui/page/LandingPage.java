@@ -11,6 +11,8 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
 public final class LandingPage {
   public static final String URL = TestConfig.frontUrl() + "/";
 
+  private static final String REGISTER = "Register";
+
   private final Page page;
 
   public LandingPage(Page page) {
@@ -41,7 +43,15 @@ public final class LandingPage {
     return this;
   }
 
+  @Step("Проверить, что гостю доступны вход и регистрация")
+  public LandingPage checkThatLoginAvailable() {
+    assertThat(loginButton()).isVisible();
+    assertThat(page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName(REGISTER).setExact(true)))
+        .isVisible();
+    return this;
+  }
+
   private Locator loginButton() {
-    return page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Login").setExact(true));
+    return page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName(AuthLabel.LOGIN.text()).setExact(true));
   }
 }

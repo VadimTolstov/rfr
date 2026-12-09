@@ -21,8 +21,8 @@ public final class LoginPage {
   public LoginPage(Page page) {
     this.page = page;
     credentialsForm = new CredentialsForm(page);
-    loginButton = page.getByRole(AriaRole.BUTTON, new GetByRoleOptions().setName("Login"));
-    signInButton = page.getByRole(AriaRole.BUTTON, new GetByRoleOptions().setName("Sign in"));
+    loginButton = page.getByRole(AriaRole.BUTTON, new GetByRoleOptions().setName(AuthLabel.LOGIN.text()));
+    signInButton = page.getByRole(AriaRole.BUTTON, new GetByRoleOptions().setName(AuthLabel.SIGN_IN.text()));
     badCredentialsError = page.locator(".form__error");
   }
 
@@ -40,7 +40,7 @@ public final class LoginPage {
 
   @Step("Перейти на страницу регистрации")
   public RegistrationPage clickRegister() {
-    page.getByRole(AriaRole.LINK, new GetByRoleOptions().setName("Sign up")).click();
+    page.getByRole(AriaRole.LINK, new GetByRoleOptions().setName(AuthLabel.SIGN_UP.text())).click();
     return new RegistrationPage(page);
   }
 

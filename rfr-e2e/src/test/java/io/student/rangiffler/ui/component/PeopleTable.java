@@ -15,6 +15,8 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
  * Owns the active people table, its search and its rows.
  */
 public final class PeopleTable {
+    private static final String SEARCH_PEOPLE = "search people";
+    private static final String SEARCH = "search";
     private final Page page;
     private final Locator panel;
 
@@ -65,8 +67,8 @@ public final class PeopleTable {
 
     @Step("Найти в таблице пользователя: {username}")
     public PeopleTable searchPeople(String username) {
-        panel.getByRole(AriaRole.TEXTBOX, new GetByRoleOptions().setName("search people").setExact(true)).fill(username);
-        panel.getByRole(AriaRole.BUTTON, new GetByRoleOptions().setName("search").setExact(true)).click();
+        panel.getByRole(AriaRole.TEXTBOX, new GetByRoleOptions().setName(SEARCH_PEOPLE).setExact(true)).fill(username);
+        panel.getByRole(AriaRole.BUTTON, new GetByRoleOptions().setName(SEARCH).setExact(true)).click();
         return this;
     }
 
