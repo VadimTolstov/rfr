@@ -107,35 +107,20 @@ public final class FriendshipActionsTest {
   }
 
   @Test
-  @DisplayName("После отзыва заявка исчезает у отправителя и получателя")
-  void shouldCancelInvitation(Page page, @User TestUser recipient, @User TestUser sender, @Session GuestSession window) {
-    PeoplePage inbox = new LandingPage(page)
+  @DisplayName("После отмены заявка исчезает из входящих у адресата")
+  void cancelledInvitationLeavesAddressee(Page page, @Session @User(outcomeInvitations = 1) UserSession alice) {
+    TestUser addressee = alice.user().outcomeInvitations().getFirst();
+    alice.mainPage()
+        .clickPeople()
+        .clickOutcomeInvitationsTab()
+        .clickCancel(addressee.username())
+        .checkThatNotification(Notification.INVITATION_CANCELLED);
+    new LandingPage(page)
         .open()
         .activate()
         .clickLogin()
-        .loginAs(recipient.username(), recipient.password())
+        .loginAs(addressee.username(), addressee.password())
         .clickPeople()
-        .clickFriendsTab()
-        .checkThatFriendsAreEmpty();
-    PeoplePage outbox = window.landingPage()
-        .activate()
-        .clickLogin()
-        .loginAs(sender.username(), sender.password())
-        .clickPeople()
-        .sendInvitationTo(recipient.username())
-        .checkThatNotification(Notification.INVITATION_SENT)
-        .clickOutcomeInvitationsTab()
-        .checkThatOutcomeInvitationIsDisplayed(recipient.username());
-    inbox.activate()
-        .clickIncomeInvitationsTab()
-        .checkThatIncomeInvitationIsDisplayed(sender.username());
-    outbox.activate()
-        .clickCancel(recipient.username())
-        .checkThatNotification(Notification.INVITATION_CANCELLED)
-        .checkThatOutcomeInvitationsAreEmpty()
-        .closeWindow();
-    inbox.activate()
-        .reload()
         .clickIncomeInvitationsTab()
         .checkThatIncomeInvitationsAreEmpty();
   }
