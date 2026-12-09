@@ -27,6 +27,6 @@ public final class LogoutIsolationTest {
     bob.mainPage()
         .clickPeople()
         .clickFriendsTab()
-        .checkThatFriendIsDisplayed(user.friends().getFirst().username());
+        .checkThatFriendsAreEmpty();
   }
 }
