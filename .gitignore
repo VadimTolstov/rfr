@@ -35,13 +35,6 @@ Thumbs.db
 
 # Local agent notes
 AGENTS.md
-docs/
-!docs/
-docs/*
-!docs/hw4/hooks-java.log
-!docs/hw4/hooks-tsx.log
-!docs/hw4/
-!docs/hw4/**
 .playwright-mcp/
 MEMORY.md
 .gigacode/

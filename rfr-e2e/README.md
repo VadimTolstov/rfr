@@ -19,7 +19,7 @@ E2E-тесты Rangiffler: JUnit Jupiter 6.1.3, Playwright Java 1.63, Allure 3 �
 
 Задача `:rfr-e2e:test` по умолчанию исключает тесты с тегом `ui`. Фильтр `--tests` позволяет запустить выбранный UI-тест напрямую. Браузерная проба `BrowserDimensionsTest` работает без стенда.
 
-На общей тестовой БД исключай `RegistrationTest` из общих прогонов. Его очистка по `username` может удалить чужие записи.
+Задачи `test` и `e2e` исключают мишени `@ProbeTarget` по тегу `probe-target`, в том числе при использовании `--tests`. Проверяющие тесты запускают эти мишени через отдельный запрос `EngineTestKit`.
 
 Задача `e2e` запускает только UI-тесты и включает `rfr.standCheck` и `rfr.migrationCheck`. `StandReadinessExtension` ждёт доступности MySQL, auth, API и фронтенда, затем `StandSchemaExtension` проверяет миграции. Ожидание выполняется внутри Jupiter через `SuiteExtension`; зависимости задачи `e2e` от `waitForStand` больше нет. Расширение не запускает и не перезапускает сервисы.
 
@@ -62,8 +62,10 @@ E2E-тесты Rangiffler: JUnit Jupiter 6.1.3, Playwright Java 1.63, Allure 3 �
 | Пакет | Что лежит |
 |---|---|
 | `config` | `TestConfig` |
-| `jupiter` | интеграция с JUnit: `annotation` (`@UiTest`, `@User`, `@ProbeTarget`), `extension` (`BrowserOptions`, `UserExtension`), `condition` (`ProbeTargetCondition`), `probe` (`UserExtensionTest`) |
-| `data` | `TestUser`, `UserRequest`, `UserFixture`, `TearDown`, `SingleUserFixture`, `UserWithRelationsFixture`, `Relation` и `StaticUserFixture` |
+| `jupiter` | интеграция с JUnit: `annotation` (`@UiTest`, `@User`, `@Session`, `@ProbeTarget`), `extension` (`BrowserOptions`, `UserExtension`, `SessionExtension`), `condition` (`ProbeTargetCondition`), `probe` (`UserExtensionTest`, `SessionExtensionTest`) |
+| `session` | `GuestSession` и `UserSession` для параметров UI-тестов, `fixture` — владельцы дополнительных браузерных контекстов |
+| `data` | `TestUser`, `TearDown` |
+| `data.fixture` | `UserRequest`, `UserFixture`, `SingleUserFixture`, `UserWithRelationsFixture`, `Relation` и `StaticUserFixture` |
 | `data.db` | `Databases` с ленивыми Hikari-пулами (максимум четыре соединения на схему), `Jdbc`, модели и операции для профилей, учётных записей и связей |
 | `utils` | `RandomDataUtils` — генерация тестовых имён и паролей |
 | `ui` | `page` — Page Objects, `component` — общие части страниц |
@@ -71,7 +73,9 @@ E2E-тесты Rangiffler: JUnit Jupiter 6.1.3, Playwright Java 1.63, Allure 3 �
 
 Правила: в `jupiter` нет SQL и локаторов; в `data` нет JUnit; в `test` нет локаторов и SQL; `ThreadLocal` для состояния теста не используется — фикстуры хранятся в Store расширения.
 
-`@User` и `@StaticUser` проверяют типы всех своих параметров до подготовки первой фикстуры. Динамическая фикстура освобождает успешно созданные записи по UUID. Проверка очистки заявки использует отдельный Store отправителя и проверяет состояние после его закрытия. Проба очереди проверяет доступность всех трёх пар одновременно после сбоя.
+`UserExtension` подготавливает пользователя для каждого `@User` и выдаёт `TestUser` соответствующему параметру. Другие расширения получают подготовленного пользователя по индексу в `beforeTestExecution`. Динамическая фикстура освобождает успешно созданные записи по UUID, в том числе когда JUnit не смог разрешить параметр. `@StaticUser` проверяет типы параметров до получения первой фикстуры. Проверка очистки заявки использует отдельный Store отправителя и проверяет состояние после его закрытия. Проба очереди проверяет доступность всех трёх пар одновременно после сбоя.
+
+В `@UiTest` параметр `@Session GuestSession` получает открытую публичную страницу, а `@Session @User UserSession` получает пользователя и `MainPage` после входа через UI. Каждая сессия использует отдельный контекст того же браузера. JUnit закрывает дополнительные контексты через Store. Трассировка Allure относится к основному контексту `@UsePlaywright`.
 
 `MyTravelsMockTest` проверяет состав ленты по ожидаемым странам, описаниям и фрагментам изображений из `MockPhoto`. Карточки проверяются независимо от порядка.
 

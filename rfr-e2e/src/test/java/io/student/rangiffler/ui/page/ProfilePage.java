@@ -4,6 +4,7 @@ import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Page.GetByLabelOptions;
 import com.microsoft.playwright.Page.GetByRoleOptions;
+import com.microsoft.playwright.Page.GetByTextOptions;
 import com.microsoft.playwright.assertions.PlaywrightAssertions;
 import com.microsoft.playwright.options.AriaRole;
 import io.qameta.allure.Step;
@@ -15,6 +16,11 @@ import java.util.Base64;
 
 public final class ProfilePage {
   public static final String URL = TestConfig.frontUrl() + "/profile";
+
+  private static final String LOCATION = "Location";
+  private static final String AVATAR_ACCESSIBLE_NAME = "";
+  private static final String SAVE = "Save";
+  private static final String RESET = "Reset";
 
   private final Page page;
   private final Locator firstNameInput;
@@ -29,12 +35,12 @@ public final class ProfilePage {
     this.page = page;
     firstNameInput = page.getByLabel("First Name", new GetByLabelOptions().setExact(true));
     surnameInput = page.getByLabel("Surname", new GetByLabelOptions().setExact(true));
-    locationSelect = page.getByRole(AriaRole.COMBOBOX, new GetByRoleOptions().setName("Location").setExact(true));
+    locationSelect = page.getByRole(AriaRole.COMBOBOX, new GetByRoleOptions().setName(LOCATION).setExact(true));
     avatarInput = page.getByLabel("Update avatar", new GetByLabelOptions().setExact(true));
     avatarImage = page.getByRole(AriaRole.MAIN).getByRole(AriaRole.IMG,
-        new Locator.GetByRoleOptions().setName("").setExact(true));
-    saveButton = page.getByRole(AriaRole.BUTTON, new GetByRoleOptions().setName("Save").setExact(true));
-    resetButton = page.getByRole(AriaRole.BUTTON, new GetByRoleOptions().setName("Reset").setExact(true));
+        new Locator.GetByRoleOptions().setName(AVATAR_ACCESSIBLE_NAME).setExact(true));
+    saveButton = page.getByRole(AriaRole.BUTTON, new GetByRoleOptions().setName(SAVE).setExact(true));
+    resetButton = page.getByRole(AriaRole.BUTTON, new GetByRoleOptions().setName(RESET).setExact(true));
   }
 
   @Step("Открыть профиль пользователя")
@@ -68,9 +74,14 @@ public final class ProfilePage {
 
   @Step("Сохранить профиль")
   public ProfilePage clickSave() {
-    page.waitForResponse(response -> response.url().contains("/graphql")
-        && response.request().postData() != null
-        && response.request().postData().contains("UpdateUser"), saveButton::click);
+    saveButton.click();
+    return this;
+  }
+
+  @Step("Проверить уведомление об успешном сохранении профиля")
+  public ProfilePage checkThatProfileWasSaved() {
+    PlaywrightAssertions.assertThat(page.getByText("Your profile is successfully updated",
+        new GetByTextOptions().setExact(true))).isVisible();
     return this;
   }
 
