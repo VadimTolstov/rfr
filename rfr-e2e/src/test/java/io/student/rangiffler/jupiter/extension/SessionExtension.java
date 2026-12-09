@@ -2,7 +2,9 @@ package io.student.rangiffler.jupiter.extension;
 
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserContext;
+import com.microsoft.playwright.Tracing;
 import com.microsoft.playwright.impl.junit.BrowserExtension;
+import io.student.rangiffler.data.TearDown;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.jupiter.annotation.Session;
 import io.student.rangiffler.jupiter.annotation.UiTest;
@@ -12,10 +14,13 @@ import io.student.rangiffler.session.UserSession;
 import io.student.rangiffler.session.fixture.GuestSessionFixture;
 import io.student.rangiffler.session.fixture.SessionFixture;
 import io.student.rangiffler.session.fixture.UserSessionFixture;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.lang.reflect.Parameter;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.IntStream;
+import org.junit.jupiter.api.extension.AfterTestExecutionCallback;
 import org.junit.jupiter.api.extension.BeforeTestExecutionCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.api.extension.ParameterContext;
@@ -23,16 +28,13 @@ import org.junit.jupiter.api.extension.ParameterResolutionException;
 import org.junit.jupiter.api.extension.ParameterResolver;
 
 /** Prepares additional browser sessions after Jupiter's user fixtures are ready. */
-public final class SessionExtension implements BeforeTestExecutionCallback, ParameterResolver {
+public final class SessionExtension implements BeforeTestExecutionCallback, AfterTestExecutionCallback, ParameterResolver {
   private static final ExtensionContext.Namespace NAMESPACE = ExtensionContext.Namespace.create(SessionExtension.class);
 
   @Override
   public void beforeTestExecution(ExtensionContext context) {
     Parameter[] parameters = context.getRequiredTestMethod().getParameters();
-    List<Integer> indexes = IntStream.range(0, parameters.length)
-        .filter(index -> parameters[index].isAnnotationPresent(Session.class))
-        .boxed()
-        .toList();
+    List<Integer> indexes = sessionIndexes(parameters);
     if (indexes.isEmpty()) {
       return;
     }
@@ -47,6 +49,14 @@ public final class SessionExtension implements BeforeTestExecutionCallback, Para
     for (int index : indexes) {
       prepare(context, browser, parameters[index], index);
     }
+  }
+
+  @Override
+  public void afterTestExecution(ExtensionContext context) {
+    new TearDown().withEach(
+        sessionIndexes(context.getRequiredTestMethod().getParameters()),
+        index -> stopTrace(context, index)
+    ).close();
   }
 
   @Override
@@ -85,7 +95,32 @@ public final class SessionExtension implements BeforeTestExecutionCallback, Para
         .orElseGet(() -> new GuestSessionFixture(session));
     context.getStore(NAMESPACE).put(index, fixture);
     BrowserTimeoutExtension.apply(session);
+    Tracing tracing = session.tracing();
+    BrowserTraceExtension.start(tracing);
+    context.getStore(NAMESPACE).put(traceKey(index), tracing);
     fixture.create();
+  }
+
+  private void stopTrace(ExtensionContext context, int index) {
+    Tracing tracing = context.getStore(NAMESPACE).remove(traceKey(index), Tracing.class);
+    if (tracing != null) {
+      try {
+        BrowserTraceExtension.stop(tracing, "Playwright trace (session " + index + ")", context);
+      } catch (IOException exception) {
+        throw new UncheckedIOException("Could not save Playwright trace for session " + index, exception);
+      }
+    }
+  }
+
+  private String traceKey(int index) {
+    return "trace-" + index;
+  }
+
+  private List<Integer> sessionIndexes(Parameter[] parameters) {
+    return IntStream.range(0, parameters.length)
+        .filter(index -> parameters[index].isAnnotationPresent(Session.class))
+        .boxed()
+        .toList();
   }
 
   private Class<?> outerClass(Class<?> owner) {
