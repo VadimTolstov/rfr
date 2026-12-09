@@ -122,7 +122,7 @@ public final class FriendshipActionsTest {
         .loginAs(addressee.username(), addressee.password())
         .clickPeople()
         .clickIncomeInvitationsTab()
-        .checkThatIncomeInvitationIsDisplayed(alice.user().username());
+        .checkThatIncomeInvitationsAreEmpty();
   }
 
   @Test
