@@ -11,6 +11,9 @@ import io.student.rangiffler.ui.component.PhotoCard;
 
 import java.util.List;
 import java.util.regex.Pattern;
+import org.junit.jupiter.api.function.Executable;
+
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 /**
  * Encapsulates the travel feed, its country filters and its photo cards.
@@ -48,11 +51,13 @@ public final class MyTravelsPage {
 
     @Step("Проверить страны, описания и изображения карточек путешествий")
     public MyTravelsPage checkThatCards(List<MockPhoto> photos) {
-        for (MockPhoto photo : photos) {
-            new PhotoCard(page.getByRole(AriaRole.ARTICLE, new Page.GetByRoleOptions()
-                    .setName(photo.country() + " " + photo.description()).setExact(true)), photo.description())
-                    .checkThatImage(photo.image());
-        }
+        assertAll("Лента путешествий не соответствует ожидаемым карточкам",
+            photos.stream().<Executable>map(photo -> () -> new PhotoCard(
+                page.getByRole(AriaRole.ARTICLE, new Page.GetByRoleOptions()
+                    .setName(photo.country() + " " + photo.description()).setExact(true)),
+                photo.description()
+            ).checkThatImage(photo.image()))
+        );
         return this;
     }
 

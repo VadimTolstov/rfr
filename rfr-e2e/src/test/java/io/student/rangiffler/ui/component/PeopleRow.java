@@ -6,6 +6,8 @@ import com.microsoft.playwright.Locator.GetByTextOptions;
 import com.microsoft.playwright.options.AriaRole;
 import io.student.rangiffler.domain.FriendStatus;
 import io.student.rangiffler.domain.PeopleAction;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.function.Executable;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
@@ -17,14 +19,16 @@ final class PeopleRow {
     this.row = row;
   }
 
-  void checkStatus(FriendStatus status) {
-    assertThat(row).hasCount(1);
-    for (PeopleAction button : status.buttons()) {
-      assertThat(button(row, button)).hasCount(1);
-    }
-    assertThat(row.getByRole(AriaRole.BUTTON)).hasCount(status.buttons().size());
-    assertThat(row.locator("div:has(> button)").getByText("Waiting...", new GetByTextOptions().setExact(true)))
-        .hasCount(status.waiting() ? 1 : 0);
+  Stream<Executable> statusChecks(FriendStatus status) {
+    return Stream.of(
+      Stream.<Executable>of(() -> assertThat(row).hasCount(1)),
+      status.buttons().stream().<Executable>map(button -> () -> assertThat(button(row, button)).hasCount(1)),
+      Stream.<Executable>of(
+        () -> assertThat(row.getByRole(AriaRole.BUTTON)).hasCount(status.buttons().size()),
+        () -> assertThat(row.locator("div:has(> button)").getByText("Waiting...", new GetByTextOptions().setExact(true)))
+          .hasCount(status.waiting() ? 1 : 0)
+      )
+    ).flatMap(checks -> checks);
   }
 
   void click(PeopleAction button) {

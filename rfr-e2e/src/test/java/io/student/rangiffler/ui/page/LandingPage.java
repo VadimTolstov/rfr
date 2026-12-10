@@ -6,6 +6,7 @@ import com.microsoft.playwright.options.AriaRole;
 import io.qameta.allure.Step;
 import io.student.rangiffler.config.TestConfig;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 /** Represents the public Rangiffler entry page before sign-in. */
 public final class LandingPage {
@@ -45,9 +46,11 @@ public final class LandingPage {
 
   @Step("Проверить, что гостю доступны вход и регистрация")
   public LandingPage checkThatLoginAvailable() {
-    assertThat(loginButton()).isVisible();
-    assertThat(page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName(REGISTER).setExact(true)))
-        .isVisible();
+    assertAll("На публичной странице Rangiffler недоступен вход или регистрация",
+      () -> assertThat(loginButton()).isVisible(),
+      () -> assertThat(page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName(REGISTER).setExact(true)))
+        .isVisible()
+    );
     return this;
   }
 

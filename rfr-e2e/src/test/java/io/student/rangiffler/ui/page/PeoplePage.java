@@ -73,7 +73,7 @@ public final class PeoplePage {
 
   @Step("Проверить пустое состояние вкладки друзей")
   public PeoplePage checkThatFriendsAreEmpty() {
-    table.checkThatEmpty();
+    table.checkThatEmpty(FRIENDS);
     return this;
   }
 
@@ -97,7 +97,7 @@ public final class PeoplePage {
 
   @Step("Проверить пустое состояние вкладки входящих заявок")
   public PeoplePage checkThatIncomeInvitationsAreEmpty() {
-    table.checkThatEmpty();
+    table.checkThatEmpty(INCOME_INVITATIONS);
     return this;
   }
 
@@ -115,7 +115,7 @@ public final class PeoplePage {
 
   @Step("Проверить пустое состояние вкладки исходящих заявок")
   public PeoplePage checkThatOutcomeInvitationsAreEmpty() {
-    table.checkThatEmpty();
+    table.checkThatEmpty(OUTCOME_INVITATIONS);
     return this;
   }
 

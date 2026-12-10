@@ -6,6 +6,8 @@ import com.microsoft.playwright.options.AriaRole;
 import io.qameta.allure.Step;
 import java.util.regex.Pattern;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
+
 /**
  * Encapsulates the controls and counters of a single travel photo.
  */
@@ -28,9 +30,10 @@ public final class PhotoCard {
 
     @Step("Проверить отсутствие кнопки Photo actions у карточки «{this.description}»")
     public PhotoCard checkThatOwnerMenuAbsent() {
-        PlaywrightAssertions.assertThat(card).isVisible();
-        PlaywrightAssertions.assertThat(ownerMenu())
-                .hasCount(0);
+        assertAll("Карточка «" + description + "» не соответствует виду без действий владельца",
+            () -> PlaywrightAssertions.assertThat(card).isVisible(),
+            () -> PlaywrightAssertions.assertThat(ownerMenu()).hasCount(0)
+        );
         return this;
     }
 
@@ -43,12 +46,14 @@ public final class PhotoCard {
 
     @Step("Проверить изображение и уникальность карточки «{this.description}»")
     public PhotoCard checkThatImage(String fragment) {
-        PlaywrightAssertions.assertThat(card).hasCount(1);
         Locator image = card.getByRole(AriaRole.IMG,
                 new Locator.GetByRoleOptions().setName(description).setExact(true));
-        PlaywrightAssertions.assertThat(image).isVisible();
         // The fixed mock images have distinct Base64 fragments, even when the caption is unchanged.
-        PlaywrightAssertions.assertThat(image).hasAttribute("src", Pattern.compile(fragment.replace("+", "[+]")));
+        assertAll("Карточка «" + description + "» не уникальна или показывает неверное изображение",
+            () -> PlaywrightAssertions.assertThat(card).hasCount(1),
+            () -> PlaywrightAssertions.assertThat(image).isVisible(),
+            () -> PlaywrightAssertions.assertThat(image).hasAttribute("src", Pattern.compile(fragment.replace("+", "[+]")))
+        );
         return this;
     }
 

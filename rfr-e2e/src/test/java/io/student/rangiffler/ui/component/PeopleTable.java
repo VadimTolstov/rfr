@@ -9,8 +9,10 @@ import com.microsoft.playwright.options.AriaRole;
 import io.qameta.allure.Step;
 import io.student.rangiffler.domain.FriendStatus;
 import io.student.rangiffler.domain.PeopleAction;
+import java.util.stream.Stream;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 /**
  * Owns the active people table, its search and its rows.
@@ -40,32 +42,38 @@ public final class PeopleTable {
 
     @Step("Проверить единственную строку друга: {username}")
     public PeopleTable checkThatFriendIsDisplayed(String username) {
-        assertThat(rows()).hasCount(1);
-        return checkThatFriendStatus(username, FriendStatus.FRIEND);
+        return checkSingleRow(username, FriendStatus.FRIEND);
     }
 
     @Step("Проверить единственную строку входящей заявки: {username}")
     public PeopleTable checkThatIncomeInvitationIsDisplayed(String username) {
-        assertThat(rows()).hasCount(1);
-        return checkThatFriendStatus(username, FriendStatus.INVITATION_RECEIVED);
+        return checkSingleRow(username, FriendStatus.INVITATION_RECEIVED);
     }
 
     @Step("Проверить единственную строку исходящей заявки: {username}")
     public PeopleTable checkThatOutcomeInvitationIsDisplayed(String username) {
-        assertThat(rows()).hasCount(1);
-        return checkThatFriendStatus(username, FriendStatus.INVITATION_SENT);
+        return checkSingleRow(username, FriendStatus.INVITATION_SENT);
     }
 
     @Step("Проверить статус {status} в строке пользователя: {username}")
     public PeopleTable checkThatFriendStatus(String username, FriendStatus status) {
-        row(username).checkStatus(status);
+        assertAll("Строка пользователя " + username + " не соответствует статусу " + status,
+            row(username).statusChecks(status)
+        );
         return this;
     }
 
     @Step("Проверить, что таблица пуста")
     public PeopleTable checkThatEmpty() {
-        assertThat(panel.getByText("There are no users yet", new GetByTextOptions().setExact(true))).isVisible();
-        assertThat(rows()).hasCount(0);
+        return checkThatEmpty("Активная вкладка списка пользователей");
+    }
+
+    @Step("Проверить пустую таблицу на вкладке {tab}")
+    public PeopleTable checkThatEmpty(String tab) {
+        assertAll("Таблица на вкладке «" + tab + "» не показывает пустое состояние",
+            () -> assertThat(panel.getByText("There are no users yet", new GetByTextOptions().setExact(true))).isVisible(),
+            () -> assertThat(rows()).hasCount(0)
+        );
         return this;
     }
 
@@ -117,6 +125,13 @@ public final class PeopleTable {
             + ", searchField=" + SEARCH_PEOPLE
             + ", searchButton=" + SEARCH
             + '}';
+    }
+
+    private PeopleTable checkSingleRow(String username, FriendStatus status) {
+        assertAll("Таблица не показывает единственную строку пользователя " + username + " со статусом " + status,
+            Stream.concat(Stream.of(() -> assertThat(rows()).hasCount(1)), row(username).statusChecks(status))
+        );
+        return this;
     }
 
     private PeopleRow row(String username) {

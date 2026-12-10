@@ -9,6 +9,8 @@ import io.qameta.allure.Step;
 import io.student.rangiffler.config.TestConfig;
 import io.student.rangiffler.ui.component.HeaderComponent;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
+
 public final class MainPage {
   public static final String URL = TestConfig.frontUrl() + "/";
 
@@ -40,8 +42,10 @@ public final class MainPage {
 
   @Step("Проверить, что авторизованному пользователю доступны карта и профиль")
   public MainPage checkThatMainElementsVisible() {
-    PlaywrightAssertions.assertThat(travelsMap).isVisible();
-    PlaywrightAssertions.assertThat(profileLink).isVisible();
+    assertAll("На главной странице Rangiffler недоступна карта путешествий или профиль",
+      () -> PlaywrightAssertions.assertThat(travelsMap).isVisible(),
+      () -> PlaywrightAssertions.assertThat(profileLink).isVisible()
+    );
     return this;
   }
 
