@@ -51,6 +51,13 @@ public final class LandingPage {
     return this;
   }
 
+  @Override
+  public String toString() {
+    return "LandingPage{login=" + AuthLabel.LOGIN.text()
+      + ", register=" + REGISTER
+      + '}';
+  }
+
   private Locator loginButton() {
     return page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName(AuthLabel.LOGIN.text()).setExact(true));
   }

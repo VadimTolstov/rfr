@@ -29,4 +29,12 @@ public final class CredentialsForm {
     passwordConfirmationInput.fill(passwordConfirmation);
     return this;
   }
+
+  @Override
+  public String toString() {
+    return "CredentialsForm{usernameInput=" + usernameInput
+      + ", passwordInput=" + passwordInput
+      + ", passwordConfirmationInput=" + passwordConfirmationInput
+      + '}';
+  }
 }

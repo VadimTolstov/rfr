@@ -72,4 +72,13 @@ public final class LoginPage {
     PlaywrightAssertions.assertThat(badCredentialsError).hasText("Bad credentials");
     return this;
   }
+
+  @Override
+  public String toString() {
+    return "LoginPage{credentialsForm=" + credentialsForm
+      + ", loginButton=" + loginButton
+      + ", signInButton=" + signInButton
+      + ", badCredentialsError=" + badCredentialsError
+      + '}';
+  }
 }

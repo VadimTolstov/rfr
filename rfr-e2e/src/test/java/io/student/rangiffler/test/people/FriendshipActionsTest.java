@@ -2,6 +2,7 @@ package io.student.rangiffler.test.people;
 
 import com.microsoft.playwright.Page;
 import io.student.rangiffler.data.TestUser;
+import io.student.rangiffler.domain.FriendStatus;
 import io.student.rangiffler.jupiter.annotation.Session;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.User;
@@ -19,6 +20,7 @@ public final class FriendshipActionsTest {
   @Test
   @DisplayName("Получатель видит входящую заявку, отправленную из другой сессии")
   void recipientSeesInvitation(Page page, @User TestUser sender, @Session @User UserSession recipient) {
+    String username = recipient.user().username();
     PeoplePage inbox = recipient.mainPage()
         .clickPeople()
         .clickIncomeInvitationsTab()
@@ -29,10 +31,14 @@ public final class FriendshipActionsTest {
         .clickLogin()
         .loginAs(sender.username(), sender.password())
         .clickPeople()
-        .sendInvitationTo(recipient.user().username())
+        .clickAllPeopleTab()
+        .searchPeople(username)
+        .checkStatus(username, FriendStatus.NOT_FRIEND)
+        .clickAddUser(username)
         .checkThatNotification(Notification.INVITATION_SENT)
+        .checkStatus(username, FriendStatus.INVITATION_SENT)
         .clickOutcomeInvitationsTab()
-        .checkThatOutcomeInvitationIsDisplayed(recipient.user().username())
+        .checkThatOutcomeInvitationIsDisplayed(username)
         .closeWindow();
     inbox.activate()
         .reload()

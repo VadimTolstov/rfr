@@ -9,6 +9,7 @@ import com.microsoft.playwright.assertions.PlaywrightAssertions;
 import com.microsoft.playwright.options.AriaRole;
 import io.qameta.allure.Step;
 import io.student.rangiffler.config.TestConfig;
+import io.student.rangiffler.domain.Notification;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -17,10 +18,7 @@ import java.util.Base64;
 public final class ProfilePage {
   public static final String URL = TestConfig.frontUrl() + "/profile";
 
-  private static final String LOCATION = "Location";
   private static final String AVATAR_ACCESSIBLE_NAME = "";
-  private static final String SAVE = "Save";
-  private static final String RESET = "Reset";
 
   private final Page page;
   private final Locator firstNameInput;
@@ -33,14 +31,15 @@ public final class ProfilePage {
 
   public ProfilePage(Page page) {
     this.page = page;
-    firstNameInput = page.getByLabel("First Name", new GetByLabelOptions().setExact(true));
-    surnameInput = page.getByLabel("Surname", new GetByLabelOptions().setExact(true));
-    locationSelect = page.getByRole(AriaRole.COMBOBOX, new GetByRoleOptions().setName(LOCATION).setExact(true));
-    avatarInput = page.getByLabel("Update avatar", new GetByLabelOptions().setExact(true));
+    firstNameInput = page.getByLabel(Notification.FIRST_NAME.text(), new GetByLabelOptions().setExact(true));
+    surnameInput = page.getByLabel(Notification.SURNAME.text(), new GetByLabelOptions().setExact(true));
+    locationSelect = page.getByRole(AriaRole.COMBOBOX,
+        new GetByRoleOptions().setName(Notification.LOCATION.text()).setExact(true));
+    avatarInput = page.getByLabel(Notification.UPDATE_AVATAR.text(), new GetByLabelOptions().setExact(true));
     avatarImage = page.getByRole(AriaRole.MAIN).getByRole(AriaRole.IMG,
         new Locator.GetByRoleOptions().setName(AVATAR_ACCESSIBLE_NAME).setExact(true));
-    saveButton = page.getByRole(AriaRole.BUTTON, new GetByRoleOptions().setName(SAVE).setExact(true));
-    resetButton = page.getByRole(AriaRole.BUTTON, new GetByRoleOptions().setName(RESET).setExact(true));
+    saveButton = page.getByRole(AriaRole.BUTTON, new GetByRoleOptions().setName(Notification.SAVE.text()).setExact(true));
+    resetButton = page.getByRole(AriaRole.BUTTON, new GetByRoleOptions().setName(Notification.RESET.text()).setExact(true));
   }
 
   @Step("Открыть профиль пользователя")
@@ -80,7 +79,7 @@ public final class ProfilePage {
 
   @Step("Проверить уведомление об успешном сохранении профиля")
   public ProfilePage checkThatProfileWasSaved() {
-    PlaywrightAssertions.assertThat(page.getByText("Your profile is successfully updated",
+    PlaywrightAssertions.assertThat(page.getByText(Notification.PROFILE_SAVED.text(),
         new GetByTextOptions().setExact(true))).isVisible();
     return this;
   }
@@ -129,5 +128,17 @@ public final class ProfilePage {
     PlaywrightAssertions.assertThat(avatarImage)
         .hasAttribute("src", expectedSrc);
     return this;
+  }
+
+  @Override
+  public String toString() {
+    return "ProfilePage{firstNameInput=" + firstNameInput
+      + ", surnameInput=" + surnameInput
+      + ", locationSelect=" + locationSelect
+      + ", avatarInput=" + avatarInput
+      + ", avatarImage=" + avatarImage
+      + ", saveButton=" + saveButton
+      + ", resetButton=" + resetButton
+      + '}';
   }
 }

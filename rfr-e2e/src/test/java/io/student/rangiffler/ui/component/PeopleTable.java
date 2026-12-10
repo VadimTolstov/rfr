@@ -7,7 +7,8 @@ import com.microsoft.playwright.Locator.GetByTextOptions;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
 import io.qameta.allure.Step;
-import io.student.rangiffler.ui.component.PeopleRow.Action;
+import io.student.rangiffler.domain.FriendStatus;
+import io.student.rangiffler.domain.PeopleAction;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
@@ -27,34 +28,37 @@ public final class PeopleTable {
 
     @Step("Проверить количество действий Remove в таблице: {count}")
     public PeopleTable checkThatFriendsCount(int count) {
-        assertThat(Action.REMOVE.button(rows())).hasCount(count);
+        assertThat(PeopleRow.button(rows(), PeopleAction.REMOVE)).hasCount(count);
         return this;
     }
 
     @Step("Проверить количество действий Accept в таблице: {count}")
     public PeopleTable checkThatIncomeInvitationsCount(int count) {
-        assertThat(Action.ACCEPT.button(rows())).hasCount(count);
+        assertThat(PeopleRow.button(rows(), PeopleAction.ACCEPT)).hasCount(count);
         return this;
     }
 
     @Step("Проверить единственную строку друга: {username}")
     public PeopleTable checkThatFriendIsDisplayed(String username) {
         assertThat(rows()).hasCount(1);
-        row(username).checkFriend();
-        return this;
+        return checkThatFriendStatus(username, FriendStatus.FRIEND);
     }
 
     @Step("Проверить единственную строку входящей заявки: {username}")
     public PeopleTable checkThatIncomeInvitationIsDisplayed(String username) {
         assertThat(rows()).hasCount(1);
-        row(username).checkIncomeInvitation();
-        return this;
+        return checkThatFriendStatus(username, FriendStatus.INVITATION_RECEIVED);
     }
 
     @Step("Проверить единственную строку исходящей заявки: {username}")
     public PeopleTable checkThatOutcomeInvitationIsDisplayed(String username) {
         assertThat(rows()).hasCount(1);
-        row(username).checkOutcomeInvitation();
+        return checkThatFriendStatus(username, FriendStatus.INVITATION_SENT);
+    }
+
+    @Step("Проверить статус {status} в строке пользователя: {username}")
+    public PeopleTable checkThatFriendStatus(String username, FriendStatus status) {
+        row(username).checkStatus(status);
         return this;
     }
 
@@ -74,38 +78,45 @@ public final class PeopleTable {
 
     @Step("Нажать Add в строке пользователя: {username}")
     public PeopleTable clickAddUser(String username) {
-        row(username).click(Action.ADD);
+        row(username).click(PeopleAction.ADD);
         return this;
     }
 
     @Step("Принять заявку от пользователя {username}")
     public PeopleTable clickAccept(String username) {
-        row(username).click(Action.ACCEPT);
+        row(username).click(PeopleAction.ACCEPT);
         return this;
     }
 
     @Step("Отклонить заявку от пользователя {username}")
     public PeopleTable clickDecline(String username) {
-        row(username).click(Action.DECLINE);
+        row(username).click(PeopleAction.DECLINE);
         return this;
     }
 
     @Step("Отозвать заявку пользователю {username}")
     public PeopleTable clickCancel(String username) {
-        row(username).click(Action.CANCEL);
+        row(username).click(PeopleAction.CANCEL);
         return this;
     }
 
     @Step("Удалить пользователя {username} из друзей")
     public PeopleTable clickRemove(String username) {
-        row(username).click(Action.REMOVE);
+        row(username).click(PeopleAction.REMOVE);
         return this;
     }
 
-    @Step("Проверить кнопку Cancel в строке пользователя: {username}")
+    @Step("Проверить отправленную заявку в строке пользователя: {username}")
     public PeopleTable checkThatInvitationWasSent(String username) {
-        row(username).checkInvitationSent();
-        return this;
+        return checkThatFriendStatus(username, FriendStatus.INVITATION_SENT);
+    }
+
+    @Override
+    public String toString() {
+        return "PeopleTable{panel=" + panel
+            + ", searchField=" + SEARCH_PEOPLE
+            + ", searchButton=" + SEARCH
+            + '}';
     }
 
     private PeopleRow row(String username) {

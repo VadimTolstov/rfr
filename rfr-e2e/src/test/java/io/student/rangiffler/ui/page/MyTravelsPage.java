@@ -112,4 +112,14 @@ public final class MyTravelsPage {
         ));
         return new PhotoCard(card, description);
     }
+
+    @Override
+    public String toString() {
+        return "MyTravelsPage{cards=" + cards
+            + ", onlyMyTravels=" + onlyMyTravels
+            + ", withFriends=" + withFriends
+            + ", visitedCountries=" + visitedCountries
+            + ", countries=" + countries
+            + '}';
+    }
 }

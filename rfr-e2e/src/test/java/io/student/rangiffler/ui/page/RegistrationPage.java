@@ -49,4 +49,13 @@ public final class RegistrationPage {
     signInLink.click();
     return new LoginPage(page);
   }
+
+  @Override
+  public String toString() {
+    return "RegistrationPage{credentialsForm=" + credentialsForm
+      + ", signUpButton=" + signUpButton
+      + ", registrationSuccessMessage=" + registrationSuccessMessage
+      + ", signInLink=" + signInLink
+      + '}';
+  }
 }

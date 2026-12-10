@@ -6,6 +6,7 @@ import com.microsoft.playwright.Page.GetByRoleOptions;
 import com.microsoft.playwright.options.AriaRole;
 import io.qameta.allure.Step;
 import io.student.rangiffler.config.TestConfig;
+import io.student.rangiffler.domain.FriendStatus;
 import io.student.rangiffler.ui.component.PeopleTable;
 import io.student.rangiffler.ui.component.Snackbar;
 
@@ -143,6 +144,12 @@ public final class PeoplePage {
         .clickAddUser(username);
   }
 
+  @Step("Проверить статус {status} в строке пользователя: {username}")
+  public PeoplePage checkStatus(String username, FriendStatus status) {
+    table.checkThatFriendStatus(username, status);
+    return this;
+  }
+
   @Step("Проверить, что заявка отправлена пользователю: {username}")
   public PeoplePage checkThatInvitationWasSent(String username) {
     table.checkThatInvitationWasSent(username);
@@ -177,6 +184,17 @@ public final class PeoplePage {
   public PeoplePage checkThatNotification(Notification message) {
     notification.checkThatMessageIsVisible(message.text);
     return this;
+  }
+
+  @Override
+  public String toString() {
+    return "PeoplePage{friendsTab=" + friendsTab
+      + ", allPeopleTab=" + allPeopleTab
+      + ", incomeInvitationsTab=" + incomeInvitationsTab
+      + ", outcomeInvitationsTab=" + outcomeInvitationsTab
+      + ", table=" + table
+      + ", notification=" + notification
+      + '}';
   }
 
   /** Represents the app's success messages for friendship actions. */

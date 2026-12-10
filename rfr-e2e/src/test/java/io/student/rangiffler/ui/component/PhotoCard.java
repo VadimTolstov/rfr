@@ -52,6 +52,13 @@ public final class PhotoCard {
         return this;
     }
 
+    @Override
+    public String toString() {
+        return "PhotoCard{description=" + description
+            + ", card=" + card
+            + '}';
+    }
+
     private Locator ownerMenu() {
         return card.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName(PHOTO_ACTIONS).setExact(true));
     }

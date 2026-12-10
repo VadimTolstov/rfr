@@ -4,8 +4,9 @@ import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Locator.GetByRoleOptions;
 import com.microsoft.playwright.Locator.GetByTextOptions;
 import com.microsoft.playwright.options.AriaRole;
-import java.util.List;
-import java.util.Set;
+import io.student.rangiffler.domain.FriendStatus;
+import io.student.rangiffler.domain.PeopleAction;
+
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
 /** Encapsulates the controls and relationship indicators inside a people row. */
@@ -16,49 +17,21 @@ final class PeopleRow {
     this.row = row;
   }
 
-  void checkFriend() {
-    checkRelationship(Set.of(Action.REMOVE), 0);
-  }
-
-  void checkIncomeInvitation() {
-    checkRelationship(Set.of(Action.ACCEPT, Action.DECLINE), 0);
-  }
-
-  void checkOutcomeInvitation() {
-    checkRelationship(Set.of(Action.CANCEL), 1);
-  }
-
-  void click(Action action) {
-    action.button(row).click();
-  }
-
-  void checkInvitationSent() {
-    assertThat(Action.CANCEL.button(row)).hasCount(1);
-  }
-
-  private void checkRelationship(Set<Action> actions, int waiting) {
-    for (Action action : List.of(Action.REMOVE, Action.ACCEPT, Action.DECLINE, Action.CANCEL)) {
-      assertThat(action.button(row)).hasCount(actions.contains(action) ? 1 : 0);
+  void checkStatus(FriendStatus status) {
+    assertThat(row).hasCount(1);
+    for (PeopleAction button : status.buttons()) {
+      assertThat(button(row, button)).hasCount(1);
     }
-    assertThat(row.getByText("Waiting...", new GetByTextOptions().setExact(true))).hasCount(waiting);
+    assertThat(row.getByRole(AriaRole.BUTTON)).hasCount(status.buttons().size());
+    assertThat(row.locator("div:has(> button)").getByText("Waiting...", new GetByTextOptions().setExact(true)))
+        .hasCount(status.waiting() ? 1 : 0);
   }
 
-  /** Maps relationship actions to their accessible button names. */
-  enum Action {
-    ADD("Add"),
-    REMOVE("Remove"),
-    ACCEPT("Accept"),
-    DECLINE("Decline"),
-    CANCEL("Cancel");
+  void click(PeopleAction button) {
+    button(row, button).click();
+  }
 
-    private final String label;
-
-    Action(String label) {
-      this.label = label;
-    }
-
-    Locator button(Locator scope) {
-      return scope.getByRole(AriaRole.BUTTON, new GetByRoleOptions().setName(label).setExact(true));
-    }
+  static Locator button(Locator scope, PeopleAction button) {
+    return scope.getByRole(AriaRole.BUTTON, new GetByRoleOptions().setName(button.label()).setExact(true));
   }
 }
