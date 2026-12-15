@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 
 /** Verifies the loading state of the All People table. */
 @UiTest
-public final class AllPeopleTabTest {
+public final class PeopleLoaderTest {
   @Test
   @DisplayName("Индикатор на вкладке All People виден до получения ответа и исчезает после загрузки")
   void shouldShowLoaderUntilPeopleArrive(@User TestUser user, Page page, GqlStubs stubs) {

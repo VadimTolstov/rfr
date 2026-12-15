@@ -7,6 +7,7 @@ import com.microsoft.playwright.options.AriaRole;
 import io.qameta.allure.Step;
 import io.student.rangiffler.config.TestConfig;
 import io.student.rangiffler.domain.FriendStatus;
+import io.student.rangiffler.domain.Notification;
 import io.student.rangiffler.ui.component.PeopleTable;
 import io.student.rangiffler.ui.component.Snackbar;
 
@@ -192,7 +193,7 @@ public final class PeoplePage {
 
   @Step("Проверить уведомление о результате действия")
   public PeoplePage checkThatNotification(Notification message) {
-    notification.checkThatMessageIsVisible(message.text);
+    notification.checkThatShown(message);
     return this;
   }
 
@@ -205,20 +206,5 @@ public final class PeoplePage {
       + ", table=" + table
       + ", notification=" + notification
       + '}';
-  }
-
-  /** Represents the app's success messages for friendship actions. */
-  public enum Notification {
-    INVITATION_SENT("Invitation sent"),
-    INVITATION_ACCEPTED("Invitation accepted"),
-    INVITATION_DECLINED("Invitation declined"),
-    INVITATION_CANCELLED("Invitation cancelled"),
-    FRIEND_DELETED("Friend deleted");
-
-    private final String text;
-
-    Notification(String text) {
-      this.text = text;
-    }
   }
 }
