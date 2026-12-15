@@ -12,4 +12,5 @@ import org.junit.jupiter.api.extension.ExtendWith;
 @Target(ElementType.PARAMETER)
 @ExtendWith(SessionExtension.class)
 public @interface Session {
+  boolean useStubs() default false;
 }

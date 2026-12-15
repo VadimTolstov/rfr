@@ -125,6 +125,16 @@ public final class PeoplePage {
     return this;
   }
 
+  public PeoplePage checkThatLoaderIsVisible() {
+    table.checkThatLoaderIsVisible();
+    return this;
+  }
+
+  public PeoplePage checkThatLoaderIsHidden() {
+    table.checkThatLoaderIsHidden();
+    return this;
+  }
+
   @Step("Найти пользователя: {username}")
   public PeoplePage searchPeople(String username) {
     table.searchPeople(username);

@@ -21,6 +21,12 @@ public final class PhotoCard {
         this.description = description;
     }
 
+    @Step("Открыть меню действий карточки «{this.description}»")
+    public PhotoCard openOwnerMenu() {
+        ownerMenu().click();
+        return this;
+    }
+
     @Step("Проверить наличие кнопки Photo actions у карточки «{this.description}»")
     public PhotoCard checkThatOwnerMenuVisible() {
         PlaywrightAssertions.assertThat(ownerMenu())

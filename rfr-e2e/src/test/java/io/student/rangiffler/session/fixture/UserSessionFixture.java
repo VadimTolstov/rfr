@@ -2,6 +2,7 @@ package io.student.rangiffler.session.fixture;
 
 import com.microsoft.playwright.BrowserContext;
 import io.student.rangiffler.data.TestUser;
+import io.student.rangiffler.network.GqlStubs;
 import io.student.rangiffler.session.UserSession;
 import io.student.rangiffler.ui.page.LandingPage;
 import io.student.rangiffler.ui.page.MainPage;
@@ -11,9 +12,15 @@ import java.util.Optional;
 public final class UserSessionFixture implements SessionFixture<UserSession> {
   private final BrowserContext context;
   private final TestUser user;
+  private final Optional<GqlStubs> stubs;
   private Optional<UserSession> session = Optional.empty();
 
   public UserSessionFixture(BrowserContext context, TestUser user) {
+    this(context, user, Optional.empty());
+  }
+
+  public UserSessionFixture(BrowserContext context, TestUser user, Optional<GqlStubs> stubs) {
+    this.stubs = stubs;
     this.context = context;
     this.user = user;
   }
@@ -26,7 +33,7 @@ public final class UserSessionFixture implements SessionFixture<UserSession> {
         .fillLoginForm(user.username(), user.password())
         .clickSignIn()
         .checkThatMainElementsVisible();
-    session = Optional.of(new UserSession(user, page));
+    session = Optional.of(new UserSession(user, page, stubs));
   }
 
   @Override

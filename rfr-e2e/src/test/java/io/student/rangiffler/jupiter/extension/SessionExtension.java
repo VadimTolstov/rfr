@@ -9,6 +9,7 @@ import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.jupiter.annotation.Session;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.User;
+import io.student.rangiffler.network.GqlStubs;
 import io.student.rangiffler.session.GuestSession;
 import io.student.rangiffler.session.UserSession;
 import io.student.rangiffler.session.fixture.GuestSessionFixture;
@@ -91,13 +92,18 @@ public final class SessionExtension implements BeforeTestExecutionCallback, Afte
     Optional<TestUser> user = parameter.isAnnotationPresent(User.class)
         ? Optional.of(UserExtension.user(context, index)) : Optional.empty();
     BrowserContext session = browser.newContext(new BrowserOptions().getOptions().contextOptions);
-    SessionFixture<?> fixture = user.<SessionFixture<?>>map(account -> new UserSessionFixture(session, account))
-        .orElseGet(() -> new GuestSessionFixture(session));
-    context.getStore(NAMESPACE).put(index, fixture);
+    Optional<GqlStubs> stubs = parameter.getAnnotation(Session.class).useStubs()
+        ? Optional.of(new GqlStubs(session)) : Optional.empty();
+    SessionFixture<?> fixture = user.<SessionFixture<?>>map(account -> new UserSessionFixture(session, account, stubs))
+        .orElseGet(() -> new GuestSessionFixture(session, stubs));
+    ExtensionContext.Store store = context.getStore(NAMESPACE);
+    store.put(index, fixture);
+    // Store closes resources in reverse order, so routes are removed while the context is open.
+    stubs.ifPresent(value -> store.put("stubs-" + index, value));
     BrowserTimeoutExtension.apply(session);
     Tracing tracing = session.tracing();
     BrowserTraceExtension.start(tracing);
-    context.getStore(NAMESPACE).put(traceKey(index), tracing);
+    store.put(traceKey(index), tracing);
     fixture.create();
   }
 

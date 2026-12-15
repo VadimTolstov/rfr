@@ -22,10 +22,24 @@ public final class PeopleTable {
     private static final String SEARCH = "search";
     private final Page page;
     private final Locator panel;
+    private final Locator loader;
 
     public PeopleTable(Page page) {
         this.page = page;
         panel = page.getByRole(AriaRole.TABPANEL);
+        loader = panel.getByRole(AriaRole.PROGRESSBAR, new GetByRoleOptions().setName("Loading users").setExact(true));
+    }
+
+    @Step("Проверить, что индикатор загрузки пользователей виден")
+    public PeopleTable checkThatLoaderIsVisible() {
+        assertThat(loader).isVisible();
+        return this;
+    }
+
+    @Step("Проверить, что индикатор загрузки пользователей исчез")
+    public PeopleTable checkThatLoaderIsHidden() {
+        assertThat(loader).isHidden();
+        return this;
     }
 
     @Step("Проверить количество действий Remove в таблице: {count}")

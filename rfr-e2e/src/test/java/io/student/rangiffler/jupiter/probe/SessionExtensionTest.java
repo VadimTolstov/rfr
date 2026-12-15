@@ -3,6 +3,7 @@ package io.student.rangiffler.jupiter.probe;
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserContext;
 import com.microsoft.playwright.Page;
+import com.microsoft.playwright.Route;
 import io.student.rangiffler.config.TestConfig;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.data.db.ApiProfile;
@@ -15,6 +16,7 @@ import io.student.rangiffler.jupiter.condition.ProbeTargetCondition;
 import io.student.rangiffler.jupiter.extension.DatabasePoolsExtension;
 import io.student.rangiffler.jupiter.extension.SessionExtension;
 import io.student.rangiffler.jupiter.probe.UserExtensionTest.UserTakenByIndex;
+import io.student.rangiffler.network.GqlStubs;
 import io.student.rangiffler.session.GuestSession;
 import io.student.rangiffler.session.UserSession;
 import io.student.rangiffler.ui.page.LandingPage;
@@ -52,6 +54,20 @@ import static org.junit.platform.engine.discovery.DiscoverySelectors.selectClass
 /** Observes session isolation and fixture cleanup through Jupiter and Playwright's public APIs. */
 @Tag("ui")
 public final class SessionExtensionTest {
+  @Test
+  @DisplayName("Основной и гостевой контексты получают разные ответы на один запрос")
+  void shouldIsolateSessionStubs() throws Exception {
+    assertEquals(1, run(SessionStubsTarget.class).testEvents().succeeded().count());
+  }
+
+  @ParameterizedTest
+  @ValueSource(classes = {DuplicatePagesTarget.class, DuplicateStubsTarget.class})
+  @DisplayName("JUnit отклоняет повторные параметры основного контекста")
+  void shouldRejectDuplicateParameters(Class<?> target) throws Exception {
+    assertTrue(assertInstanceOf(ParameterResolutionException.class, failure(run(target)))
+        .getMessage().contains("allows only one"));
+  }
+
   @Test
   @DisplayName("Гость получает отдельный контекст с настроенным test-id и открытой публичной страницей")
   void shouldOpenAndCloseGuestSession() throws Exception {
@@ -168,6 +184,7 @@ final class GuestSessionTarget {
   class GuestJourney {
     @Test
     void opensGuestLanding(Page primary, Browser browser, @Session GuestSession guest) {
+      assertTrue(guest.stubs().isEmpty());
       assertEquals(2, browser.contexts().size());
       BrowserContext context = browser.contexts().stream().filter(candidate -> candidate != primary.context()).findFirst().orElseThrow();
       guest.landingPage().checkThatLoginIsVisible();
@@ -190,7 +207,8 @@ final class GuestSessionTarget {
 @ProbeTarget
 final class UserSessionTarget {
   @Test
-  void opensUserMainPage(Browser browser, @Session @User UserSession user, TestReporter reporter) {
+  void opensUserMainPage(Browser browser, @Session(useStubs = true) @User UserSession user, TestReporter reporter) {
+    assertTrue(user.stubs().isPresent());
     assertEquals(2, browser.contexts().size());
     assertTrue(new AuthAccount(user.user().username(), user.user().password()).exists());
     assertTrue(new ApiProfile(user.user().username()).exists());
@@ -211,6 +229,7 @@ final class UserSessionTarget {
 final class SeparateUsersTarget {
   @Test
   void receivesSeparateUsers(@User TestUser primary, @User @Session UserSession user, TestReporter reporter) {
+    assertTrue(user.stubs().isEmpty());
     assertNotEquals(primary.username(), user.user().username());
     assertTrue(new AuthAccount(primary.username(), primary.password()).exists());
     assertTrue(new AuthAccount(user.user().username(), user.user().password()).exists());
@@ -278,6 +297,45 @@ final class UnsupportedSessionTypeTarget {
   @AfterEach
   void reportContexts(Browser browser, TestReporter reporter) {
     reporter.publishEntry("open-contexts", Integer.toString(browser.contexts().size()));
+  }
+}
+
+/** Checks the route bound to each context through the same endpoint. */
+@UiTest
+@ProbeTarget
+final class SessionStubsTarget {
+  @Test
+  void isolatesRoutes(Page primary, GqlStubs stubs, Browser browser, @Session(useStubs = true) GuestSession guest) {
+    stubs.add(route -> route.fulfill(new Route.FulfillOptions().setContentType("text/plain").setBody("primary")));
+    guest.stubs().orElseThrow().add(
+        route -> route.fulfill(new Route.FulfillOptions().setContentType("text/plain").setBody("guest"))
+    );
+    Page secondary = browser.contexts().stream()
+        .filter(context -> context != primary.context())
+        .findFirst().orElseThrow().pages().getFirst();
+    String endpoint = TestConfig.apiUrl() + "/graphql";
+    assertEquals("primary", primary.navigate(endpoint).text());
+    assertEquals("guest", secondary.navigate(endpoint).text());
+  }
+}
+
+/** Declares an ambiguous primary page. */
+@UiTest
+@ProbeTarget
+final class DuplicatePagesTarget {
+  @Test
+  void rejectsPages(Page first, Page second) {
+    fail("Duplicate Page parameters should be rejected");
+  }
+}
+
+/** Declares ambiguous primary stubs. */
+@UiTest
+@ProbeTarget
+final class DuplicateStubsTarget {
+  @Test
+  void rejectsStubs(GqlStubs first, GqlStubs second) {
+    fail("Duplicate GqlStubs parameters should be rejected");
   }
 }
 

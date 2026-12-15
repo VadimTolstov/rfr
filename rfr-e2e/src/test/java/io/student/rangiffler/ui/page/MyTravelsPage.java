@@ -8,6 +8,7 @@ import io.qameta.allure.Step;
 import io.student.rangiffler.config.TestConfig;
 import io.student.rangiffler.data.MockPhoto;
 import io.student.rangiffler.ui.component.PhotoCard;
+import io.student.rangiffler.ui.component.Snackbar;
 
 import java.util.List;
 import java.util.regex.Pattern;
@@ -107,6 +108,27 @@ public final class MyTravelsPage {
     @Step("Проверяем, что текст отображения стран соответствует {text}")
     public MyTravelsPage checkThatVisitedCountries(String text) {
         PlaywrightAssertions.assertThat(visitedCountries).hasText(text);
+        return this;
+    }
+
+    @Step("Удалить фото из карточки «{description}»")
+    public MyTravelsPage deletePhoto(String description) {
+        card(description).openOwnerMenu();
+        page.getByRole(AriaRole.MENU)
+            .getByRole(AriaRole.MENUITEM, new Locator.GetByRoleOptions().setName("Delete").setExact(true))
+            .click();
+        return this;
+    }
+
+    @Step("Проверить уведомление об удалении фото")
+    public MyTravelsPage checkThatPhotoWasDeleted() {
+        new Snackbar(page).checkThatMessageIsVisible("Post deleted");
+        return this;
+    }
+
+    @Step("Перезагрузить страницу путешествий")
+    public MyTravelsPage reload() {
+        page.reload();
         return this;
     }
 
