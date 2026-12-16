@@ -33,3 +33,32 @@ flowchart LR
 ```
 
 [Выдержки из JUnit и Allure с диагностикой](b1-results.txt) · [Сценарии](../../rfr-e2e/src/test/java/io/student/rangiffler/test/people/GqlStubsIsolationTest.java) · [Пробы](../../rfr-e2e/src/test/java/io/student/rangiffler/jupiter/probe/GqlStubsExtensionTest.java) · [Ответ GetFriends](../../rfr-e2e/src/test/resources/gql/get-friends-with-stub-friend.json)
+
+## Б2. Ошибка при отправке заявки в друзья
+
+В [FriendshipActionErrorTest](../../rfr-e2e/src/test/java/io/student/rangiffler/test/people/FriendshipActionErrorTest.java) отправитель входит через UI, находит адресата во вкладке All People и нажимает Add. Стаб возвращает GraphQL-ошибку для `FriendshipAction`. После проверки уведомления тест проверяет статус `NOT_FRIEND` в строке адресата. В строке остаётся только кнопка Add, надпись Waiting... отсутствует.
+
+| Сценарий | Ответ стаба | Проверка уведомления |
+|---|---|---|
+| Erin отправляет заявку Frank | `BAD_REQUEST` | Текст совпадает с сообщением сервера, включая имя Frank и новый UUID |
+| Grace отправляет заявку Heidi | `INTERNAL_ERROR` | Интерфейс показывает `Notification.INVITATION_NOT_SENT` |
+
+16 декабря 2026 года оба теста прошли три раза подряд. Время набора по JUnit составило 7,025 с, 6,766 с и 7,660 с. Регрессия прошла полностью — 6 тестов действий с друзьями и 2 теста профиля. Ошибок и пропусков нет. Поиск фиксированного текста дал одно совпадение в `Notification.java`.
+
+```powershell
+.\gradlew.bat e2e --tests '*FriendshipActionErrorTest'
+.\gradlew.bat e2e --tests '*FriendshipActionsTest' --tests '*ProfileTest'
+git grep -n '"Can not send invitation"' rfr-e2e/src
+```
+
+[Результаты JUnit, шаги Allure и вывод git grep](b2-results.txt)
+
+### Регрессия Б1 и Б2 после перехода на типизированные стабы
+
+16 декабря 2026 года после внедрения `GqlOperationName` и `GqlFixture` выполнили команду
+
+```powershell
+.\gradlew.bat e2e --tests '*GqlStubsIsolationTest' --tests '*FriendshipActionErrorTest' --tests '*PeopleLoaderTest' --tests '*PhotoDeletionTest'
+```
+
+По отчётам JUnit прошли оба теста изоляции, оба сценария ошибок и проверка индикатора загрузки. Ошибок нет. JUnit пропустил `PhotoDeletionTest` по `@Disabled`, поэтому подмена `GetFeed` в этом прогоне не проверялась.

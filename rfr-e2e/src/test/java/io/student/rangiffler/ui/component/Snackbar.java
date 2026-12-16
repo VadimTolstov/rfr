@@ -18,8 +18,18 @@ public final class Snackbar {
 
   @Step("Проверить уведомление «{message}»")
   public Snackbar checkThatShown(Notification message) {
-    assertThat(page.getByRole(AriaRole.ALERT).getByText(message.text(), new GetByTextOptions().setExact(true))).isVisible();
+    checkMessage(message.text());
     return this;
+  }
+
+  @Step("Проверить уведомление с текстом сервера: {text}")
+  public Snackbar checkThatShown(String text) {
+    checkMessage(text);
+    return this;
+  }
+
+  private void checkMessage(String text) {
+    assertThat(page.getByRole(AriaRole.ALERT).getByText(text, new GetByTextOptions().setExact(true))).isVisible();
   }
 
   @Override

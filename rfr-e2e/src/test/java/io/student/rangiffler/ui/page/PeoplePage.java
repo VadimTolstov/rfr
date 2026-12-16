@@ -202,6 +202,12 @@ public final class PeoplePage {
     return this;
   }
 
+  @Step("Проверить уведомление об ошибке отправки заявки с текстом сервера")
+  public PeoplePage checkThatNotification(String text) {
+    notification.checkThatShown(text);
+    return this;
+  }
+
   @Override
   public String toString() {
     return "PeoplePage{friendsTab=" + friendsTab

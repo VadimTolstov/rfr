@@ -6,6 +6,7 @@ import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.User;
 import io.student.rangiffler.network.AwaitedGqlOperation;
+import io.student.rangiffler.network.GqlFixture;
 import io.student.rangiffler.network.GqlStubs;
 import io.student.rangiffler.ui.page.MyTravelsPage;
 import org.junit.jupiter.api.Disabled;
@@ -28,12 +29,12 @@ public final class PhotoDeletionTest {
         MyTravelsPage travels = TravelsLogin.open(page, user)
             .checkThatCardCount(original.size())
             .checkThatCards(original);
-        stubs.shouldReturnBody("GetFeed", "gql/get-feed-without-amsterdam.json");
+        stubs.shouldReturnBody(GqlFixture.FEED_WITHOUT_AMSTERDAM);
         travels.deletePhoto(MockPhoto.AMSTERDAM.description())
             .checkThatPhotoWasDeleted()
             .checkThatCardCount(remaining.size())
             .checkThatCards(remaining);
-        new AwaitedGqlOperation(page, "GetFeed", travels::reload).await();
+        new AwaitedGqlOperation(page, GqlFixture.FEED_WITHOUT_AMSTERDAM.operation(), travels::reload).await();
         travels.checkThatCardCount(remaining.size())
             .checkThatCards(remaining);
     }
