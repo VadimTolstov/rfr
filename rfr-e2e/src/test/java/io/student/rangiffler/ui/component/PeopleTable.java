@@ -9,6 +9,9 @@ import com.microsoft.playwright.options.AriaRole;
 import io.qameta.allure.Step;
 import io.student.rangiffler.domain.FriendStatus;
 import io.student.rangiffler.domain.PeopleAction;
+import java.util.List;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.function.Executable;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertAll;
@@ -27,6 +30,16 @@ public final class PeopleTable {
         this.page = page;
         panel = page.getByRole(AriaRole.TABPANEL);
         loader = panel.getByRole(AriaRole.PROGRESSBAR, new GetByRoleOptions().setName("Loading users").setExact(true));
+    }
+
+    @Step("Проверить пользователей в таблице: {usernames}")
+    public PeopleTable checkThatPeople(List<String> usernames) {
+        Stream<Executable> checks = usernames.stream()
+            .map(username -> () -> assertThat(matchingRows(username)).hasCount(1));
+        assertAll("Состав таблицы пользователей не соответствует списку " + usernames,
+            Stream.concat(Stream.of(() -> assertThat(rows()).hasCount(usernames.size())), checks)
+        );
+        return this;
     }
 
     @Step("Проверить, что индикатор загрузки пользователей виден")
@@ -147,8 +160,12 @@ public final class PeopleTable {
     }
 
     private PeopleRow row(String username) {
+        return new PeopleRow(matchingRows(username), username);
+    }
+
+    private Locator matchingRows(String username) {
         Locator name = page.getByText(username, new Page.GetByTextOptions().setExact(true));
-        return new PeopleRow(rows().filter(new FilterOptions().setHas(name)), username);
+        return rows().filter(new FilterOptions().setHas(name));
     }
 
     private Locator rows() {

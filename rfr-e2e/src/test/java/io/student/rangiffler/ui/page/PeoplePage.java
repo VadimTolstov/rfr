@@ -54,6 +54,11 @@ public final class PeoplePage {
     page.close();
   }
 
+  @Step("Обратиться к таблице активной вкладки")
+  public PeopleTable table() {
+    return table;
+  }
+
   @Step("Открыть вкладку друзей")
   public PeoplePage clickFriendsTab() {
     friendsTab.click();
