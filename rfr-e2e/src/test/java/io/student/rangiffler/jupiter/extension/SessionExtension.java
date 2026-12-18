@@ -4,7 +4,6 @@ import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserContext;
 import com.microsoft.playwright.Tracing;
 import com.microsoft.playwright.impl.junit.BrowserExtension;
-import com.microsoft.playwright.impl.junit.BrowserContextExtension;
 import io.student.rangiffler.data.TearDown;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.jupiter.annotation.Session;
@@ -94,7 +93,7 @@ public final class SessionExtension implements BeforeTestExecutionCallback, Afte
         ? Optional.of(UserExtension.user(context, index)) : Optional.empty();
     BrowserContext session = browser.newContext(new BrowserOptions().getOptions().contextOptions);
     Optional<GqlStubs> stubs = parameter.getAnnotation(Session.class).useStubs()
-        ? Optional.of(new GqlStubs(BrowserContextExtension.getOrCreateBrowserContext(context))) : Optional.empty();
+        ? Optional.of(new GqlStubs(session)) : Optional.empty();
     SessionFixture<?> fixture = user.<SessionFixture<?>>map(account -> new UserSessionFixture(session, account, stubs))
         .orElseGet(() -> new GuestSessionFixture(session, stubs));
     ExtensionContext.Store store = context.getStore(NAMESPACE);
