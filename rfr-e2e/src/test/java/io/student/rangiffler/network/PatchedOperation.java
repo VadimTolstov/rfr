@@ -22,25 +22,43 @@ public final class PatchedOperation implements GqlOperation {
 
     @Override
     public void accept(Route route) {
-        if (!new GqlRequest(route.request()).matches(operation)) {
-            route.fallback();
-            return;
-        }
-        APIResponse response = route.fetch(new Route.FetchOptions().setTimeout(TestConfig.actionTimeoutMs()));
+        boolean fulfilled = false;
         try {
-            String body = response.text();
-            List<String> found = JsonPath.using(Configuration.defaultConfiguration()
-                .addOptions(Option.AS_PATH_LIST, Option.SUPPRESS_EXCEPTIONS))
-                .parse(body)
-                .read(path);
-            if (found.isEmpty()) {
-                route.abort();
-                throw new IllegalStateException("No values in " + operation + " matched JSON path " + path);
+            if (!new GqlRequest(route.request()).matches(operation)) {
+                route.fallback();
+                return;
             }
-            String patched = JsonPath.parse(body).set(path, value).jsonString();
-            route.fulfill(new Route.FulfillOptions().setResponse(response).setBody(patched));
-        } finally {
-            response.dispose();
+            APIResponse response = route.fetch(new Route.FetchOptions().setTimeout(TestConfig.actionTimeoutMs()));
+            try (Cleanup cleanup = response::dispose) {
+                route.fulfill(new Route.FulfillOptions().setResponse(response).setBody(patched(response.text())));
+                fulfilled = true;
+            }
+        } catch (RuntimeException | Error failure) {
+            if (!fulfilled) {
+                try {
+                    route.abort();
+                } catch (RuntimeException | Error cancellation) {
+                    failure.addSuppressed(cancellation);
+                }
+            }
+            throw failure;
         }
+    }
+
+    private String patched(String body) {
+        List<String> found = JsonPath.using(Configuration.defaultConfiguration()
+            .addOptions(Option.AS_PATH_LIST, Option.SUPPRESS_EXCEPTIONS))
+            .parse(body)
+            .read(path);
+        if (found.isEmpty()) {
+            throw new IllegalStateException("No values in " + operation + " matched JSON path " + path);
+        }
+        return JsonPath.parse(body).set(path, value).jsonString();
+    }
+
+    /** Adapts APIResponse.dispose to try-with-resources without masking the patch failure. */
+    private interface Cleanup extends AutoCloseable {
+        @Override
+        void close();
     }
 }

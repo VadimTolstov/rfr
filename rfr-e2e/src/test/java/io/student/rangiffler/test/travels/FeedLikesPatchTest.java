@@ -20,7 +20,7 @@ public final class FeedLikesPatchTest {
     @DisplayName("Подмена лайков Парижа сохраняет исходное число лайков Нью-Йорка")
     void patchedLikesStayOnTheirCard(Page page, GqlStubs stubs, @User TestUser user) {
         int likes = RandomDataUtils.randomLikeCount();
-        stubs.shouldPatchBody(GqlOperationName.GET_FEED, GqlPath.likes(MockPhoto.PARIS), likes);
+        stubs.shouldPatchBody(GqlOperationName.GET_FEED, GqlPath.likes(MockPhoto.PARIS.description()), likes);
         MyTravelsPage travels = TravelsLogin.open(page, user);
         travels.card(MockPhoto.PARIS.description()).checkThatLikes(likes);
         travels.card(MockPhoto.NEW_YORK.description()).checkThatLikes(MockPhoto.NEW_YORK.likes());
