@@ -1,6 +1,7 @@
 package io.student.rangiffler.utils;
 
 import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
 
 public final class RandomDataUtils {
   private RandomDataUtils() {
@@ -20,6 +21,10 @@ public final class RandomDataUtils {
 
   public static String randomSurname() {
     return "Surname" + randomSuffix(8);
+  }
+
+  public static int randomLikeCount() {
+    return ThreadLocalRandom.current().nextInt(11, 9973);
   }
 
   private static String randomSuffix(int length) {

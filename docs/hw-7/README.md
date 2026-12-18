@@ -62,3 +62,37 @@ git grep -n '"Can not send invitation"' rfr-e2e/src
 ```
 
 По отчётам JUnit прошли оба теста изоляции, оба сценария ошибок и проверка индикатора загрузки. Ошибок нет. JUnit пропустил `PhotoDeletionTest` по `@Disabled`, поэтому подмена `GetFeed` в этом прогоне не проверялась.
+
+## Б3. Частичная подмена GetFeed
+
+`FeedLikesPatchTest` вызывает `GqlStubs.shouldPatchBody` до загрузки ленты. Фильтр `GqlPath.likes(MockPhoto.PARIS)` выбирает фото по описанию, поэтому порядок карточек не влияет на проверку. Для Нью-Йорка тест ожидает исходное значение `MockPhoto.NEW_YORK.likes()`.
+
+```mermaid
+flowchart LR
+    Q[GraphQL] --> M{GetFeed?}
+    M -- Нет --> FB[fallback]
+    M -- Да --> F[fetch] --> P{Путь найден?}
+    P -- Да --> FL[fulfill с изменённым likes.total]
+    P -- Нет --> AB[abort и ошибка с операцией и путём]
+```
+
+### Проверки 18 декабря 2026 года
+
+```powershell
+.\gradlew.bat e2e --tests '*FeedLikesPatchTest'
+.\gradlew.bat e2e --tests '*MyTravelsMockTest'
+rg 'new PatchedOperation' rfr-e2e/src/test/java
+```
+
+| Прогон FeedLikesPatchTest | Париж | Нью-Йорк | Результат |
+|---|---:|---:|---|
+| 1 | 9285 | 1 | Прошёл |
+| 2 | 4150 | 1 | Прошёл |
+| 3 | 9842 | 1 | Прошёл |
+| После восстановления пути | 7464 | 1 | Прошёл |
+
+Все 6 тестов `MyTravelsMockTest` прошли. Единственный вызов `new PatchedOperation` находится в `GqlStubs`.
+
+После регрессии временно заменили `likes.total` на `likes.missing` и повторили первую команду. Playwright зафиксировал отмену запроса к `/graphql` с `net::ERR_FAILED`. JUnit показал `IllegalStateException` с именем операции и полным путём. В ту же группу `assertAll` попала ошибка проверки счётчика. Вернули `likes.total` и повторили тест успешно.
+
+[Выдержки из JUnit, шагов Allure и трассировки Playwright](b3-results.txt)

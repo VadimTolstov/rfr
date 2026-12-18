@@ -87,6 +87,6 @@ public final class MyTravelsMockTest {
                 .checkThatCardCount(4)
                 .checkThatCards(OWN)
                 .card(MockPhoto.PARIS.description())
-                .checkThatLikes("2 likes");
+                .checkThatLikes(MockPhoto.PARIS.likes());
     }
 }
