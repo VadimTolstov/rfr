@@ -63,6 +63,7 @@ E2E-тесты Rangiffler: JUnit Jupiter 6.1.3, Playwright Java 1.63, Allure 3 �
 |---|---|
 | `config` | `TestConfig` |
 | `jupiter` | интеграция с JUnit: `annotation` (`@UiTest`, `@User`, `@Session`, `@ProbeTarget`), `extension` (`BrowserOptions`, `UserExtension`, `SessionExtension`), `condition` (`ProbeTargetCondition`), `probe` (`UserExtensionTest`, `SessionExtensionTest`) |
+| `network` | `GqlStubs` перехватывает GraphQL-операции в одном браузерном контексте. `hold` удерживает запрос, `shouldReturnBody` возвращает подготовленный ответ, `error` моделирует ошибку, `shouldPatchBody` меняет значения настоящего ответа по JSON Path и отменяет запрос при отсутствии совпадений |
 | `session` | `GuestSession` и `UserSession` для параметров UI-тестов, `fixture` — владельцы дополнительных браузерных контекстов |
 | `data` | `TestUser`, `TearDown` |
 | `data.fixture` | `UserRequest`, `UserFixture`, `SingleUserFixture`, `UserWithRelationsFixture`, `Relation` и `StaticUserFixture` |

@@ -44,9 +44,12 @@ public final class PhotoCard {
     }
 
     @Step("Проверить счётчик лайков у карточки «{this.description}»: {likes}")
-    public PhotoCard checkThatLikes(String likes) {
-        PlaywrightAssertions.assertThat(card.getByTestId("photo-likes"))
-                .hasText(likes);
+    public PhotoCard checkThatLikes(int likes) {
+        Locator button = card.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("like").setExact(true));
+        assertAll("Карточка «" + description + "» должна показывать кнопку лайка и счётчик " + likes,
+            () -> PlaywrightAssertions.assertThat(button).isVisible(),
+            () -> PlaywrightAssertions.assertThat(card.getByTestId("photo-likes")).hasText(likes + (likes == 1 ? " like" : " likes"))
+        );
         return this;
     }
 

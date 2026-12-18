@@ -7,6 +7,7 @@ import com.microsoft.playwright.options.AriaRole;
 import io.qameta.allure.Step;
 import io.student.rangiffler.config.TestConfig;
 import io.student.rangiffler.data.MockPhoto;
+import io.student.rangiffler.domain.Notification;
 import io.student.rangiffler.ui.component.PhotoCard;
 import io.student.rangiffler.ui.component.Snackbar;
 
@@ -122,7 +123,7 @@ public final class MyTravelsPage {
 
     @Step("Проверить уведомление об удалении фото")
     public MyTravelsPage checkThatPhotoWasDeleted() {
-        new Snackbar(page).checkThatMessageIsVisible("Post deleted");
+        new Snackbar(page).checkThatShown(Notification.POST_DELETED);
         return this;
     }
 
