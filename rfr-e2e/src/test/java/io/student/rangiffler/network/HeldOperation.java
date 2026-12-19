@@ -39,7 +39,18 @@ public final class HeldOperation implements GqlOperation {
     @Step("Отпустить удержанную GraphQL-операцию {this.operation}")
     public void release() {
         released.set(true);
-        held.forEach(Route::fallback);
+        while (!held.isEmpty()) {
+            held.getFirst().fallback();
+            held.removeFirst();
+        }
+    }
+
+    @Override
+    public void close() {
+        released.set(true);
+        RouteCleanup cleanup = new RouteCleanup();
+        held.forEach(route -> cleanup.attempt(route::abort));
         held.clear();
+        cleanup.finish();
     }
 }

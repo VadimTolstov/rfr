@@ -41,7 +41,7 @@ public final class PatchedOperation implements GqlOperation {
                     failure.addSuppressed(cancellation);
                 }
             }
-            throw failure;
+            throw new IllegalStateException("Failed to patch " + operation + " at JSON path " + path, failure);
         }
     }
 
@@ -51,7 +51,7 @@ public final class PatchedOperation implements GqlOperation {
             .parse(body)
             .read(path);
         if (found.isEmpty()) {
-            throw new IllegalStateException("No values in " + operation + " matched JSON path " + path);
+            throw new IllegalStateException("No values matched the JSON path");
         }
         return JsonPath.parse(body).set(path, value).jsonString();
     }

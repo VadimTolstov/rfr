@@ -31,6 +31,7 @@ public final class MyTravelsPage {
 
     private final Page page;
     private final Locator cards;
+    private final Locator skeletons;
     private final Locator onlyMyTravels;
     private final Locator withFriends;
     private final Locator visitedCountries;
@@ -39,10 +40,26 @@ public final class MyTravelsPage {
     public MyTravelsPage(Page page) {
         this.page = page;
         cards = page.getByRole(AriaRole.ARTICLE);
+        skeletons = page.getByTestId("feed-skeletons");
         onlyMyTravels = page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName(ONLY_MY_TRAVELS).setExact(true));
         withFriends = page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName(WITH_FRIENDS).setExact(true));
         visitedCountries = page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName(VISITED_COUNTRIES));
         countries = page.getByRole(AriaRole.TOOLTIP);
+    }
+
+    @Step("Во время загрузки ленты видны заглушки вместо карточек фото")
+    public MyTravelsPage checkThatFeedIsLoading() {
+        assertAll("Лента в ожидании фотографий",
+            () -> PlaywrightAssertions.assertThat(skeletons).isVisible(),
+            () -> PlaywrightAssertions.assertThat(cards).hasCount(0)
+        );
+        return this;
+    }
+
+    @Step("Заглушки фотографий исчезли")
+    public MyTravelsPage checkThatSkeletonsAreHidden() {
+        PlaywrightAssertions.assertThat(skeletons).isHidden();
+        return this;
     }
 
     @Step("Проверить, что отображается {count} карточек фото")
@@ -144,6 +161,7 @@ public final class MyTravelsPage {
     @Override
     public String toString() {
         return "MyTravelsPage{cards=" + cards
+            + ", skeletons=" + skeletons
             + ", onlyMyTravels=" + onlyMyTravels
             + ", withFriends=" + withFriends
             + ", visitedCountries=" + visitedCountries

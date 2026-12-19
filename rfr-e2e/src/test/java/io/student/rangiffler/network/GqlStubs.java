@@ -65,7 +65,13 @@ public final class GqlStubs implements AutoCloseable {
 
     @Override
     public void close() {
-        operations.forEach(operation -> context.unroute(graphql(), operation));
+        RouteCleanup cleanup = new RouteCleanup();
+        for (GqlOperation operation : operations.reversed()) {
+            cleanup.attempt(operation::close);
+            cleanup.attempt(() -> context.unroute(graphql(), operation));
+        }
+        operations.clear();
+        cleanup.finish();
     }
 
     private static String graphql() {

@@ -6,8 +6,11 @@ import io.student.rangiffler.jupiter.annotation.Session;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.User;
 import io.student.rangiffler.network.GqlFixture;
+import io.student.rangiffler.network.GqlOperationName;
 import io.student.rangiffler.network.GqlStubs;
+import io.student.rangiffler.network.HeldOperation;
 import io.student.rangiffler.session.UserSession;
+import io.student.rangiffler.ui.page.PeoplePage;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -28,12 +31,14 @@ public final class GqlStubsIsolationTest {
         .clickFriendsTab()
         .table()
         .checkThatPeople(List.of(STUB_FRIEND));
-    bob.mainPage()
+    HeldOperation request = bob.stubs().orElseThrow().hold(GqlOperationName.GET_FRIENDS);
+    PeoplePage people = bob.mainPage()
         .clickPeople()
         .activate()
-        .clickFriendsTab()
-        .table()
-        .checkThatPeople(List.of(bob.user().friends().getFirst().username()));
+        .clickFriendsTab();
+    request.await(page);
+    request.release();
+    people.table().checkThatPeople(List.of(bob.user().friends().getFirst().username()));
   }
 
   @Test
