@@ -7,7 +7,7 @@ import com.microsoft.playwright.Locator.GetByTextOptions;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
 import io.qameta.allure.Step;
-import io.student.rangiffler.ui.component.PeopleRow.Action;
+import java.util.List;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
@@ -27,13 +27,25 @@ public final class PeopleTable {
 
     @Step("Проверить количество действий Remove в таблице: {count}")
     public PeopleTable checkThatFriendsCount(int count) {
-        assertThat(Action.REMOVE.button(rows())).hasCount(count);
+        assertThat(PeopleAction.REMOVE.button(rows())).hasCount(count);
         return this;
     }
 
     @Step("Проверить количество действий Accept в таблице: {count}")
     public PeopleTable checkThatIncomeInvitationsCount(int count) {
-        assertThat(Action.ACCEPT.button(rows())).hasCount(count);
+        assertThat(PeopleAction.ACCEPT.button(rows())).hasCount(count);
+        return this;
+    }
+
+    @Step("Проверить список пользователей: {usernames}")
+    public PeopleTable checkThatPeople(List<String> usernames) {
+        if (usernames.isEmpty()) {
+            return checkThatEmpty();
+        }
+        assertThat(rows()).hasCount(usernames.size());
+        for (String username : usernames) {
+            assertThat(entry(username)).isVisible();
+        }
         return this;
     }
 
@@ -74,31 +86,31 @@ public final class PeopleTable {
 
     @Step("Нажать Add в строке пользователя: {username}")
     public PeopleTable clickAddUser(String username) {
-        row(username).click(Action.ADD);
+        row(username).click(PeopleAction.ADD);
         return this;
     }
 
     @Step("Принять заявку от пользователя {username}")
     public PeopleTable clickAccept(String username) {
-        row(username).click(Action.ACCEPT);
+        row(username).click(PeopleAction.ACCEPT);
         return this;
     }
 
     @Step("Отклонить заявку от пользователя {username}")
     public PeopleTable clickDecline(String username) {
-        row(username).click(Action.DECLINE);
+        row(username).click(PeopleAction.DECLINE);
         return this;
     }
 
     @Step("Отозвать заявку пользователю {username}")
     public PeopleTable clickCancel(String username) {
-        row(username).click(Action.CANCEL);
+        row(username).clickCancel();
         return this;
     }
 
     @Step("Удалить пользователя {username} из друзей")
     public PeopleTable clickRemove(String username) {
-        row(username).click(Action.REMOVE);
+        row(username).click(PeopleAction.REMOVE);
         return this;
     }
 
@@ -109,9 +121,13 @@ public final class PeopleTable {
     }
 
     private PeopleRow row(String username) {
-        return new PeopleRow(rows().filter(new FilterOptions().setHas(
-                page.getByText(username, new Page.GetByTextOptions().setExact(true))
-        )));
+        return new PeopleRow(entry(username), username);
+    }
+
+    private Locator entry(String username) {
+        return rows().filter(new FilterOptions().setHas(
+            page.getByText(username, new Page.GetByTextOptions().setExact(true))
+        ));
     }
 
     private Locator rows() {

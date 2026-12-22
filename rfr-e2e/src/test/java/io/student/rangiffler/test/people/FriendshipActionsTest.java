@@ -5,57 +5,35 @@ import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.jupiter.annotation.Session;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.User;
-import io.student.rangiffler.session.GuestSession;
 import io.student.rangiffler.session.UserSession;
-import io.student.rangiffler.ui.page.LandingPage;
-import io.student.rangiffler.ui.page.PeoplePage;
+import io.student.rangiffler.ui.flow.PeopleLogin;
 import io.student.rangiffler.ui.page.PeoplePage.Notification;
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** Verifies the independently prepared friendship actions through the UI. */
+/** Verifies friendship changes on the observer's first visit to People. */
 @UiTest
 public final class FriendshipActionsTest {
   @Test
   @DisplayName("Получатель видит входящую заявку, отправленную из другой сессии")
-  void recipientSeesInvitation(Page page, @User TestUser sender, @Session @User UserSession recipient) {
-    PeoplePage inbox = recipient.mainPage()
+  void recipientSeesInvitation(Page page, @Session @User UserSession sender, @User TestUser recipient) {
+    sender.mainPage()
         .clickPeople()
-        .clickIncomeInvitationsTab()
-        .checkThatIncomeInvitationsAreEmpty();
-    new LandingPage(page)
-        .open()
-        .activate()
-        .clickLogin()
-        .loginAs(sender.username(), sender.password())
-        .clickPeople()
-        .sendInvitationTo(recipient.user().username())
+        .sendInvitationTo(recipient.username())
         .checkThatNotification(Notification.INVITATION_SENT)
         .clickOutcomeInvitationsTab()
-        .checkThatOutcomeInvitationIsDisplayed(recipient.user().username())
-        .closeWindow();
-    inbox.activate()
-        .reload()
+        .checkThatOutcomeInvitationIsDisplayed(recipient.username());
+    new PeopleLogin(page).open(recipient)
         .clickIncomeInvitationsTab()
-        .checkThatIncomeInvitationIsDisplayed(sender.username());
+        .checkThatIncomeInvitationIsDisplayed(sender.user().username());
   }
 
   @Test
   @DisplayName("После принятия заявки оба пользователя видят друг друга в друзьях")
-  void shouldAcceptInvitation(Page page, @User(incomeInvitations = 1) TestUser recipient, @Session GuestSession window) {
-    TestUser sender = recipient.incomeInvitations().getFirst();
-    PeoplePage outbox = window.landingPage()
-        .activate()
-        .clickLogin()
-        .loginAs(sender.username(), sender.password())
-        .clickPeople()
-        .clickOutcomeInvitationsTab()
-        .checkThatOutcomeInvitationIsDisplayed(recipient.username());
-    new LandingPage(page)
-        .open()
-        .activate()
-        .clickLogin()
-        .loginAs(recipient.username(), recipient.password())
+  void shouldAcceptInvitation(Page page, @Session @User(incomeInvitations = 1) UserSession recipient) {
+    TestUser sender = recipient.user().incomeInvitations().getFirst();
+    recipient.mainPage()
         .clickPeople()
         .clickIncomeInvitationsTab()
         .checkThatIncomeInvitationIsDisplayed(sender.username())
@@ -63,32 +41,19 @@ public final class FriendshipActionsTest {
         .checkThatNotification(Notification.INVITATION_ACCEPTED)
         .checkThatIncomeInvitationsAreEmpty()
         .clickFriendsTab()
-        .checkThatFriendIsDisplayed(sender.username())
-        .closeWindow();
-    outbox.activate()
-        .reload()
+        .checkThatFriendIsDisplayed(sender.username());
+    new PeopleLogin(page).open(sender)
         .clickOutcomeInvitationsTab()
         .checkThatOutcomeInvitationsAreEmpty()
         .clickFriendsTab()
-        .checkThatFriendIsDisplayed(recipient.username());
+        .checkThatFriendIsDisplayed(recipient.user().username());
   }
 
   @Test
   @DisplayName("После отклонения заявка исчезает у получателя и отправителя")
-  void shouldDeclineInvitation(Page page, @User(incomeInvitations = 1) TestUser recipient, @Session GuestSession window) {
-    TestUser sender = recipient.incomeInvitations().getFirst();
-    PeoplePage outbox = window.landingPage()
-        .activate()
-        .clickLogin()
-        .loginAs(sender.username(), sender.password())
-        .clickPeople()
-        .clickOutcomeInvitationsTab()
-        .checkThatOutcomeInvitationIsDisplayed(recipient.username());
-    new LandingPage(page)
-        .open()
-        .activate()
-        .clickLogin()
-        .loginAs(recipient.username(), recipient.password())
+  void shouldDeclineInvitation(Page page, @Session @User(incomeInvitations = 1) UserSession recipient) {
+    TestUser sender = recipient.user().incomeInvitations().getFirst();
+    recipient.mainPage()
         .clickPeople()
         .clickIncomeInvitationsTab()
         .checkThatIncomeInvitationIsDisplayed(sender.username())
@@ -96,10 +61,8 @@ public final class FriendshipActionsTest {
         .checkThatNotification(Notification.INVITATION_DECLINED)
         .checkThatIncomeInvitationsAreEmpty()
         .clickFriendsTab()
-        .checkThatFriendsAreEmpty()
-        .closeWindow();
-    outbox.activate()
-        .reload()
+        .checkThatFriendsAreEmpty();
+    new PeopleLogin(page).open(sender)
         .clickOutcomeInvitationsTab()
         .checkThatOutcomeInvitationsAreEmpty()
         .clickFriendsTab()
@@ -115,70 +78,39 @@ public final class FriendshipActionsTest {
         .clickOutcomeInvitationsTab()
         .clickCancel(addressee.username())
         .checkThatNotification(Notification.INVITATION_CANCELLED);
-    new LandingPage(page)
-        .open()
-        .activate()
-        .clickLogin()
-        .loginAs(addressee.username(), addressee.password())
-        .clickPeople()
+    new PeopleLogin(page).open(addressee)
         .clickIncomeInvitationsTab()
-        .checkThatIncomeInvitationsAreEmpty();
+        .checkThatPeople(List.of());
   }
 
   @Test
   @DisplayName("После удаления отправителем дружба исчезает у обоих пользователей")
-  void shouldRemoveFriendAsRequester(Page page, @User(friends = 1) TestUser requester, @Session GuestSession window) {
-    TestUser addressee = requester.friends().getFirst();
-    PeoplePage friends = window.landingPage()
-        .activate()
-        .clickLogin()
-        .loginAs(addressee.username(), addressee.password())
-        .clickPeople()
-        .clickFriendsTab()
-        .checkThatFriendIsDisplayed(requester.username());
-    new LandingPage(page)
-        .open()
-        .activate()
-        .clickLogin()
-        .loginAs(requester.username(), requester.password())
+  void shouldRemoveFriendAsRequester(Page page, @Session @User(friends = 1) UserSession requester) {
+    TestUser addressee = requester.user().friends().getFirst();
+    requester.mainPage()
         .clickPeople()
         .clickFriendsTab()
         .checkThatFriendIsDisplayed(addressee.username())
         .clickRemove(addressee.username())
         .checkThatNotification(Notification.FRIEND_DELETED)
-        .checkThatFriendsAreEmpty()
-        .closeWindow();
-    friends.activate()
-        .reload()
+        .checkThatFriendsAreEmpty();
+    new PeopleLogin(page).open(addressee)
         .clickFriendsTab()
         .checkThatFriendsAreEmpty();
   }
 
   @Test
   @DisplayName("После удаления получателем дружба исчезает у обоих пользователей")
-  void shouldRemoveFriendAsAddressee(Page page, @User(friends = 1) TestUser requester, @Session GuestSession window) {
-    TestUser addressee = requester.friends().getFirst();
-    PeoplePage friends = window.landingPage()
-        .activate()
-        .clickLogin()
-        .loginAs(requester.username(), requester.password())
-        .clickPeople()
+  void shouldRemoveFriendAsAddressee(Page page, @Session @User(friends = 1) UserSession requester) {
+    TestUser user = requester.user();
+    new PeopleLogin(page).open(user.friends().getFirst())
         .clickFriendsTab()
-        .checkThatFriendIsDisplayed(addressee.username());
-    new LandingPage(page)
-        .open()
-        .activate()
-        .clickLogin()
-        .loginAs(addressee.username(), addressee.password())
-        .clickPeople()
-        .clickFriendsTab()
-        .checkThatFriendIsDisplayed(requester.username())
-        .clickRemove(requester.username())
+        .checkThatFriendIsDisplayed(user.username())
+        .clickRemove(user.username())
         .checkThatNotification(Notification.FRIEND_DELETED)
-        .checkThatFriendsAreEmpty()
-        .closeWindow();
-    friends.activate()
-        .reload()
+        .checkThatFriendsAreEmpty();
+    requester.mainPage()
+        .clickPeople()
         .clickFriendsTab()
         .checkThatFriendsAreEmpty();
   }

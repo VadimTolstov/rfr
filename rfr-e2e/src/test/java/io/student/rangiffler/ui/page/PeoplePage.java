@@ -8,6 +8,7 @@ import io.qameta.allure.Step;
 import io.student.rangiffler.config.TestConfig;
 import io.student.rangiffler.ui.component.PeopleTable;
 import io.student.rangiffler.ui.component.Snackbar;
+import java.util.List;
 
 public final class PeoplePage {
   public static final String URL = TestConfig.frontUrl() + "/people";
@@ -61,6 +62,12 @@ public final class PeoplePage {
   @Step("Проверить количество друзей: {count}")
   public PeoplePage checkThatFriendsCount(int count) {
     table.checkThatFriendsCount(count);
+    return this;
+  }
+
+  @Step("Проверить пользователей на текущей вкладке: {usernames}")
+  public PeoplePage checkThatPeople(List<String> usernames) {
+    table.checkThatPeople(usernames);
     return this;
   }
 
