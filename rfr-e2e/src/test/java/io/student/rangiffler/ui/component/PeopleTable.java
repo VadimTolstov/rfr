@@ -34,8 +34,13 @@ public final class PeopleTable {
 
     @Step("Проверить пользователей в таблице: {usernames}")
     public PeopleTable checkThatPeople(List<String> usernames) {
-        Stream<Executable> checks = usernames.stream()
-            .map(username -> () -> assertThat(matchingRows(username)).hasCount(1));
+        if (usernames.isEmpty()) {
+            return checkThatEmpty();
+        }
+        Stream<Executable> checks = usernames.stream().flatMap(username -> Stream.<Executable>of(
+            () -> assertThat(matchingRows(username)).hasCount(1),
+            () -> assertThat(matchingRows(username)).isVisible()
+        ));
         assertAll("Состав таблицы пользователей не соответствует списку " + usernames,
             Stream.concat(Stream.of(() -> assertThat(rows()).hasCount(usernames.size())), checks)
         );
@@ -128,7 +133,7 @@ public final class PeopleTable {
 
     @Step("Отозвать заявку пользователю {username}")
     public PeopleTable clickCancel(String username) {
-        row(username).click(PeopleAction.CANCEL);
+        row(username).clickCancel();
         return this;
     }
 

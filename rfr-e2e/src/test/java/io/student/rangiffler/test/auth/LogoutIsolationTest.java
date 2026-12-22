@@ -7,6 +7,7 @@ import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.User;
 import io.student.rangiffler.session.UserSession;
 import io.student.rangiffler.ui.page.LandingPage;
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -24,9 +25,11 @@ public final class LogoutIsolationTest {
         .loginAs(user.username(), user.password())
         .clickLogout()
         .checkThatLoginAvailable();
+    TestUser friend = user.friends().getFirst();
     bob.mainPage()
         .clickPeople()
         .clickFriendsTab()
-        .checkThatFriendIsDisplayed(user.friends().getFirst().username());
+        .checkThatPeople(List.of(friend.username()))
+        .checkThatFriendIsDisplayed(friend.username());
   }
 }

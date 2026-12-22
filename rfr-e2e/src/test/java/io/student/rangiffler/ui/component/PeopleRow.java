@@ -4,6 +4,7 @@ import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Locator.GetByRoleOptions;
 import com.microsoft.playwright.Locator.GetByTextOptions;
 import com.microsoft.playwright.options.AriaRole;
+import io.qameta.allure.Step;
 import io.student.rangiffler.domain.FriendStatus;
 import io.student.rangiffler.domain.PeopleAction;
 import java.util.stream.Stream;
@@ -13,7 +14,7 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
 import static org.junit.jupiter.api.Assertions.assertAll;
 
 /** Encapsulates the controls and relationship indicators inside a people row. */
-final class PeopleRow {
+public final class PeopleRow {
   private final Locator row;
   private final String username;
 
@@ -34,6 +35,12 @@ final class PeopleRow {
     assertAll("Строка пользователя " + username + " не соответствует статусу " + status,
       Stream.concat(checks, buttons)
     );
+  }
+
+  @Step("Нажать Cancel у пользователя {this.username}")
+  public PeopleRow clickCancel() {
+    click(PeopleAction.CANCEL);
+    return this;
   }
 
   void click(PeopleAction button) {
