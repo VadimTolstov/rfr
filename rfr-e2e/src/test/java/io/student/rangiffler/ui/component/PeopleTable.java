@@ -148,14 +148,6 @@ public final class PeopleTable {
         return checkThatFriendStatus(username, FriendStatus.INVITATION_SENT);
     }
 
-    @Override
-    public String toString() {
-        return "PeopleTable{panel=" + panel
-            + ", searchField=" + SEARCH_PEOPLE
-            + ", searchButton=" + SEARCH
-            + '}';
-    }
-
     private PeopleTable checkSingleRow(String username, FriendStatus status) {
         assertAll("Таблица не показывает единственную строку пользователя " + username + " со статусом " + status,
             () -> assertThat(rows()).hasCount(1),

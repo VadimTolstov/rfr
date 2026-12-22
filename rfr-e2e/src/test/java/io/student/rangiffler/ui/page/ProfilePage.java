@@ -129,16 +129,4 @@ public final class ProfilePage {
         .hasAttribute("src", expectedSrc);
     return this;
   }
-
-  @Override
-  public String toString() {
-    return "ProfilePage{firstNameInput=" + firstNameInput
-      + ", surnameInput=" + surnameInput
-      + ", locationSelect=" + locationSelect
-      + ", avatarInput=" + avatarInput
-      + ", avatarImage=" + avatarImage
-      + ", saveButton=" + saveButton
-      + ", resetButton=" + resetButton
-      + '}';
-  }
 }

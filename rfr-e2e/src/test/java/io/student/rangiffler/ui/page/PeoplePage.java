@@ -214,15 +214,4 @@ public final class PeoplePage {
     notification.checkThatShown(text);
     return this;
   }
-
-  @Override
-  public String toString() {
-    return "PeoplePage{friendsTab=" + friendsTab
-      + ", allPeopleTab=" + allPeopleTab
-      + ", incomeInvitationsTab=" + incomeInvitationsTab
-      + ", outcomeInvitationsTab=" + outcomeInvitationsTab
-      + ", table=" + table
-      + ", notification=" + notification
-      + '}';
-  }
 }

@@ -31,9 +31,4 @@ public final class Snackbar {
   private void checkMessage(String text) {
     assertThat(page.getByRole(AriaRole.ALERT).getByText(text, new GetByTextOptions().setExact(true))).isVisible();
   }
-
-  @Override
-  public String toString() {
-    return "Snackbar{role=" + AriaRole.ALERT + '}';
-  }
 }
