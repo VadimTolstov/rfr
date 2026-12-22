@@ -4,6 +4,7 @@ import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Locator.GetByRoleOptions;
 import com.microsoft.playwright.Locator.GetByTextOptions;
 import com.microsoft.playwright.options.AriaRole;
+import io.qameta.allure.Step;
 import io.student.rangiffler.domain.FriendStatus;
 import io.student.rangiffler.domain.PeopleAction;
 import java.util.stream.Stream;
@@ -12,10 +13,12 @@ import org.junit.jupiter.api.function.Executable;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
 /** Encapsulates the controls and relationship indicators inside a people row. */
-final class PeopleRow {
+public final class PeopleRow {
   private final Locator row;
+  private final String username;
 
-  PeopleRow(Locator row) {
+  PeopleRow(Locator row, String username) {
+    this.username = username;
     this.row = row;
   }
 
@@ -29,6 +32,12 @@ final class PeopleRow {
           .hasCount(status.waiting() ? 1 : 0)
       )
     ).flatMap(checks -> checks);
+  }
+
+  @Step("Нажать Cancel у пользователя {this.username}")
+  public PeopleRow clickCancel() {
+    click(PeopleAction.CANCEL);
+    return this;
   }
 
   void click(PeopleAction button) {
