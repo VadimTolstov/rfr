@@ -14,7 +14,6 @@ final class TravelsLogin {
                 .clickLogin()
                 .fillLoginForm(user.username(), user.password())
                 .clickSignIn();
-        page.waitForURL(MyTravelsPage.URL);
         return new MyTravelsPage(page);
     }
 }

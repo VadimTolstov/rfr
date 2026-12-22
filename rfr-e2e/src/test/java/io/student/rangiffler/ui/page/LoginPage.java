@@ -58,6 +58,7 @@ public final class LoginPage {
   @Step("Войти в Rangiffler")
   public MainPage clickSignIn() {
     signInButton.click();
+    page.waitForURL(MyTravelsPage.URL);
     return new MainPage(page);
   }
 
