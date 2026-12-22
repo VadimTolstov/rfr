@@ -1,64 +1,52 @@
 package io.student.rangiffler.ui.component;
 
 import com.microsoft.playwright.Locator;
-import com.microsoft.playwright.Locator.GetByRoleOptions;
 import com.microsoft.playwright.Locator.GetByTextOptions;
-import com.microsoft.playwright.options.AriaRole;
+import io.qameta.allure.Step;
 import java.util.List;
 import java.util.Set;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
 /** Encapsulates the controls and relationship indicators inside a people row. */
-final class PeopleRow {
+public final class PeopleRow {
   private final Locator row;
+  private final String username;
 
-  PeopleRow(Locator row) {
+  PeopleRow(Locator row, String username) {
     this.row = row;
+    this.username = username;
+  }
+
+  @Step("Нажать Cancel у пользователя {this.username}")
+  public PeopleRow clickCancel() {
+    click(PeopleAction.CANCEL);
+    return this;
   }
 
   void checkFriend() {
-    checkRelationship(Set.of(Action.REMOVE), 0);
+    checkRelationship(Set.of(PeopleAction.REMOVE), 0);
   }
 
   void checkIncomeInvitation() {
-    checkRelationship(Set.of(Action.ACCEPT, Action.DECLINE), 0);
+    checkRelationship(Set.of(PeopleAction.ACCEPT, PeopleAction.DECLINE), 0);
   }
 
   void checkOutcomeInvitation() {
-    checkRelationship(Set.of(Action.CANCEL), 1);
+    checkRelationship(Set.of(PeopleAction.CANCEL), 1);
   }
 
-  void clickAdd() {
-    Action.ADD.button(row).click();
+  void click(PeopleAction action) {
+    action.button(row).click();
   }
 
   void checkInvitationSent() {
-    assertThat(Action.CANCEL.button(row)).hasCount(1);
+    assertThat(PeopleAction.CANCEL.button(row)).hasCount(1);
   }
 
-  private void checkRelationship(Set<Action> actions, int waiting) {
-    for (Action action : List.of(Action.REMOVE, Action.ACCEPT, Action.DECLINE, Action.CANCEL)) {
+  private void checkRelationship(Set<PeopleAction> actions, int waiting) {
+    for (PeopleAction action : List.of(PeopleAction.REMOVE, PeopleAction.ACCEPT, PeopleAction.DECLINE, PeopleAction.CANCEL)) {
       assertThat(action.button(row)).hasCount(actions.contains(action) ? 1 : 0);
     }
     assertThat(row.getByText("Waiting...", new GetByTextOptions().setExact(true))).hasCount(waiting);
-  }
-
-  /** Maps relationship actions to their accessible button names. */
-  enum Action {
-    ADD("Add"),
-    REMOVE("Remove"),
-    ACCEPT("Accept"),
-    DECLINE("Decline"),
-    CANCEL("Cancel");
-
-    private final String label;
-
-    Action(String label) {
-      this.label = label;
-    }
-
-    Locator button(Locator scope) {
-      return scope.getByRole(AriaRole.BUTTON, new GetByRoleOptions().setName(label).setExact(true));
-    }
   }
 }

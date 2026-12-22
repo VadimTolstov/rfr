@@ -10,6 +10,7 @@ import java.util.regex.Pattern;
  * Encapsulates the controls and counters of a single travel photo.
  */
 public final class PhotoCard {
+    private static final String PHOTO_ACTIONS = "Photo actions";
     private final Locator card;
     private final String description;
 
@@ -52,6 +53,6 @@ public final class PhotoCard {
     }
 
     private Locator ownerMenu() {
-        return card.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Photo actions").setExact(true));
+        return card.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName(PHOTO_ACTIONS).setExact(true));
     }
 }

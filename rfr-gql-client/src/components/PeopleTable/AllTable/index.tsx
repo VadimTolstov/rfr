@@ -1,7 +1,6 @@
 import {useState} from "react";
 import {PeopleTable} from ".."
 import {useQueryPeople} from "../../../hooks/useQueryPeople";
-import {QueryErrorAlert} from "../../QueryErrorAlert";
 
 export const AllTable = () => {
     const [page, setPage] = useState(0);
@@ -12,24 +11,19 @@ export const AllTable = () => {
         setPage(0);
     }
 
-    const {data, error, hasNextPage, hasPreviousPage, refetch} = useQueryPeople({page, search});
-
-    const onSearchSubmit = () => {
-        refetch();
-    }
+    const {data, loading, error, hasNextPage, hasPreviousPage, refetch} = useQueryPeople({page, search});
 
     return (
-        <>
-        <QueryErrorAlert error={error} onRetry={() => refetch()}/>
         <PeopleTable
             data={data}
+            loading={loading}
+            error={error}
             page={page}
             setPage={setPage}
             hasNextPage={hasNextPage}
             hasPreviousPage={hasPreviousPage}
-            onSearchSubmit={onSearchSubmit}
+            onRefresh={() => refetch()}
             setSearch={handleInputSearch}
         />
-        </>
     )
 }

@@ -18,8 +18,7 @@ public final class OutcomeInvitationsTabTest {
     new LoginPage(page)
         .open()
         .clickLogin()
-        .fillLoginForm(user.username(), user.password())
-        .clickSignIn()
+        .loginAs(user.username(), user.password())
         .clickPeople()
         .clickOutcomeInvitationsTab()
         .checkThatOutcomeInvitationIsDisplayed(user.outcomeInvitations().getFirst().username());
@@ -31,8 +30,7 @@ public final class OutcomeInvitationsTabTest {
     new LoginPage(page)
         .open()
         .clickLogin()
-        .fillLoginForm(user.username(), user.password())
-        .clickSignIn()
+        .loginAs(user.username(), user.password())
         .clickPeople()
         .clickOutcomeInvitationsTab()
         .checkThatOutcomeInvitationsAreEmpty();

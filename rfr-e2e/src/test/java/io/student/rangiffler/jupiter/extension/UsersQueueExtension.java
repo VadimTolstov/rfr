@@ -1,7 +1,7 @@
 package io.student.rangiffler.jupiter.extension;
 
-import io.student.rangiffler.data.StaticUserFixture;
 import io.student.rangiffler.data.TestUser;
+import io.student.rangiffler.data.fixture.StaticUserFixture;
 import io.student.rangiffler.jupiter.annotation.StaticUser;
 import java.lang.reflect.Method;
 import java.util.List;

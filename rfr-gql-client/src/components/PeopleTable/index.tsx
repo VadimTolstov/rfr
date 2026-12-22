@@ -3,6 +3,7 @@ import {
     Box,
     Card,
     Divider,
+    LinearProgress,
     Stack,
     Table,
     TableBody,
@@ -13,6 +14,7 @@ import {
     useMediaQuery,
     useTheme
 } from "@mui/material";
+import type {ErrorLike} from "@apollo/client";
 import {HeadCell} from "../Table/HeadCell";
 import {TableHead} from "../Table/TableHead";
 import {TablePagination} from "../Table/Pagination";
@@ -21,6 +23,7 @@ import {FC} from "react";
 import {ActionButtons} from "../Table/ActionButtons";
 import PeopleOutlineOutlinedIcon from '@mui/icons-material/PeopleOutlineOutlined';
 import {TableToolbar} from "../Table/TableToolbar";
+import {QueryErrorAlert} from "../QueryErrorAlert";
 
 const headCells: readonly HeadCell[] = [
     {
@@ -57,12 +60,14 @@ const headCells: readonly HeadCell[] = [
 
 interface PeopleTableInterface {
     data: User[];
+    loading: boolean;
+    error?: ErrorLike;
     page: number;
     hasPreviousPage: boolean;
     hasNextPage: boolean;
     setPage: (page: number) => void;
     setSearch: (value: string) => void;
-    onSearchSubmit: () => void;
+    onRefresh: () => void;
 }
 
 const Location: FC<{ user: User }> = ({user}) => (
@@ -76,19 +81,23 @@ const fullName = (user: User) => [user.firstname, user.surname].filter(Boolean).
 
 export const PeopleTable: FC<PeopleTableInterface> = ({
                                                           data,
+                                                          loading,
+                                                          error,
                                                           page,
                                                           hasPreviousPage,
                                                           hasNextPage,
                                                           setPage,
                                                           setSearch,
-                                                          onSearchSubmit
+                                                          onRefresh
                                                       }) => {
     const theme = useTheme();
     const compact = useMediaQuery(theme.breakpoints.down("md"));
 
     return (
-        <Card>
-            <TableToolbar setSearch={setSearch} onSearchSubmit={onSearchSubmit}/>
+        <Card aria-busy={loading}>
+            <QueryErrorAlert error={loading ? undefined : error} onRetry={onRefresh}/>
+            <TableToolbar setSearch={setSearch} onSearchSubmit={onRefresh}/>
+            {loading && <LinearProgress aria-label="Loading users"/>}
             {data?.length > 0 && (compact ? (
                 <Stack divider={<Divider/>} sx={{borderTop: 1, borderColor: "divider"}}>
                     {data.map((row: User) => (
@@ -130,7 +139,7 @@ export const PeopleTable: FC<PeopleTableInterface> = ({
                     </Table>
                 </TableContainer>
             ))}
-            {!data?.length && (
+            {!loading && !error && !data.length && (
                 <Box sx={{textAlign: "center", py: 10, px: 3, borderTop: 1, borderColor: "divider"}}>
                     <PeopleOutlineOutlinedIcon sx={{fontSize: 72, color: "primary.main", opacity: 0.6}}/>
                     <Typography variant="h6" component="p" sx={{mt: 2}}>
