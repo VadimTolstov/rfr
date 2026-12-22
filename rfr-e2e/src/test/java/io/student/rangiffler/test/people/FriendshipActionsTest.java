@@ -3,12 +3,11 @@ package io.student.rangiffler.test.people;
 import com.microsoft.playwright.Page;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.domain.FriendStatus;
+import io.student.rangiffler.domain.Notification;
 import io.student.rangiffler.jupiter.annotation.Session;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.User;
 import io.student.rangiffler.session.UserSession;
-import io.student.rangiffler.ui.flow.PeopleLogin;
-import io.student.rangiffler.ui.page.PeoplePage.Notification;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -30,7 +29,7 @@ public final class FriendshipActionsTest {
         .checkStatus(username, FriendStatus.INVITATION_SENT)
         .clickOutcomeInvitationsTab()
         .checkThatOutcomeInvitationIsDisplayed(username);
-    new PeopleLogin(page).open(recipient)
+    PeopleLogin.open(page, recipient)
         .clickIncomeInvitationsTab()
         .checkThatIncomeInvitationIsDisplayed(sender.user().username());
   }
@@ -48,7 +47,7 @@ public final class FriendshipActionsTest {
         .checkThatIncomeInvitationsAreEmpty()
         .clickFriendsTab()
         .checkThatFriendIsDisplayed(sender.username());
-    new PeopleLogin(page).open(sender)
+    PeopleLogin.open(page, sender)
         .clickOutcomeInvitationsTab()
         .checkThatOutcomeInvitationsAreEmpty()
         .clickFriendsTab()
@@ -68,7 +67,7 @@ public final class FriendshipActionsTest {
         .checkThatIncomeInvitationsAreEmpty()
         .clickFriendsTab()
         .checkThatFriendsAreEmpty();
-    new PeopleLogin(page).open(sender)
+    PeopleLogin.open(page, sender)
         .clickOutcomeInvitationsTab()
         .checkThatOutcomeInvitationsAreEmpty()
         .clickFriendsTab()
@@ -84,7 +83,7 @@ public final class FriendshipActionsTest {
         .clickOutcomeInvitationsTab()
         .clickCancel(addressee.username())
         .checkThatNotification(Notification.INVITATION_CANCELLED);
-    new PeopleLogin(page).open(addressee)
+    PeopleLogin.open(page, addressee)
         .clickIncomeInvitationsTab()
         .checkThatPeople(List.of());
   }
@@ -100,7 +99,7 @@ public final class FriendshipActionsTest {
         .clickRemove(addressee.username())
         .checkThatNotification(Notification.FRIEND_DELETED)
         .checkThatFriendsAreEmpty();
-    new PeopleLogin(page).open(addressee)
+    PeopleLogin.open(page, addressee)
         .clickFriendsTab()
         .checkThatFriendsAreEmpty();
   }
@@ -109,7 +108,7 @@ public final class FriendshipActionsTest {
   @DisplayName("После удаления получателем дружба исчезает у обоих пользователей")
   void shouldRemoveFriendAsAddressee(Page page, @Session @User(friends = 1) UserSession requester) {
     TestUser user = requester.user();
-    new PeopleLogin(page).open(user.friends().getFirst())
+    PeopleLogin.open(page, user.friends().getFirst())
         .clickFriendsTab()
         .checkThatFriendIsDisplayed(user.username())
         .clickRemove(user.username())

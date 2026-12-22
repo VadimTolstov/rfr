@@ -22,11 +22,4 @@ public final class HeaderComponent {
         .click();
     return new LandingPage(page);
   }
-
-  @Override
-  public String toString() {
-    return "HeaderComponent{scope=" + AriaRole.BANNER
-      + ", logout=" + LOGOUT
-      + '}';
-  }
 }

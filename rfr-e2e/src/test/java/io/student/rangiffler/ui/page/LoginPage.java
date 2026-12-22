@@ -58,6 +58,7 @@ public final class LoginPage {
   @Step("Войти в Rangiffler")
   public MainPage clickSignIn() {
     signInButton.click();
+    page.waitForURL(MyTravelsPage.URL);
     return new MainPage(page);
   }
 
@@ -71,14 +72,5 @@ public final class LoginPage {
   public LoginPage checkThatBadCredentials() {
     PlaywrightAssertions.assertThat(badCredentialsError).hasText("Bad credentials");
     return this;
-  }
-
-  @Override
-  public String toString() {
-    return "LoginPage{credentialsForm=" + credentialsForm
-      + ", loginButton=" + loginButton
-      + ", signInButton=" + signInButton
-      + ", badCredentialsError=" + badCredentialsError
-      + '}';
   }
 }
