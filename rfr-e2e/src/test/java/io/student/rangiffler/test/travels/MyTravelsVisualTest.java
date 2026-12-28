@@ -19,6 +19,7 @@ final class MyTravelsVisualTest {
   /** Checks MyTravels in the light theme. */
   @Nested
   @Theme(LIGHT)
+  @DisplayName("Светлая тема")
   final class Light {
     private final TravelsVisualSteps steps = new TravelsVisualSteps(LIGHT);
 
@@ -38,6 +39,7 @@ final class MyTravelsVisualTest {
   /** Checks MyTravels in the dark theme. */
   @Nested
   @Theme(DARK)
+  @DisplayName("Тёмная тема")
   final class Dark {
     private final TravelsVisualSteps steps = new TravelsVisualSteps(DARK);
 

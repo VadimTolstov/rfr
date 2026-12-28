@@ -20,6 +20,7 @@ final class PeopleVisualTest {
   /** Checks People in the light theme. */
   @Nested
   @Theme(LIGHT)
+  @DisplayName("Светлая тема")
   final class Light {
     private final PeopleVisualSteps steps = new PeopleVisualSteps(LIGHT);
 
@@ -33,6 +34,7 @@ final class PeopleVisualTest {
   /** Checks People in the dark theme. */
   @Nested
   @Theme(DARK)
+  @DisplayName("Тёмная тема")
   final class Dark {
     private final PeopleVisualSteps steps = new PeopleVisualSteps(DARK);
 
