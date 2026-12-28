@@ -23,6 +23,7 @@ final class MyTravelsVisualTest {
     private final TravelsVisualSteps steps = new TravelsVisualSteps(LIGHT);
 
     @Test
+    @Theme(DARK)
     @DisplayName("Карточка фото совпадает с эталоном")
     void cardMatchesBaseline(Page page, @User TestUser user) {
       steps.checkCard(page, user);
