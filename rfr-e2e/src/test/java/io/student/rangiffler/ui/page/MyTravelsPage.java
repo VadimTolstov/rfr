@@ -168,8 +168,12 @@ public final class MyTravelsPage {
     public MyTravelsPage checkThatCardsScreenshot(String name) {
       PlaywrightAssertions.assertThat(feed).hasAttribute("aria-busy", "false");
       feed.getByRole(AriaRole.IMG).all().forEach(image -> PlaywrightAssertions.assertThat(image).hasJSProperty("complete", true));
-      new ScreenshotAssertions(BaselineStore.current()).assertMatches(name, feed.screenshot(
-          new Locator.ScreenshotOptions().setAnimations(ScreenshotAnimations.DISABLED).setCaret(ScreenshotCaret.HIDE)));
+      // Fixed controls outside the feed overlap cards when the feed exceeds the viewport.
+      Locator.ScreenshotOptions options = new Locator.ScreenshotOptions()
+          .setAnimations(ScreenshotAnimations.DISABLED)
+          .setCaret(ScreenshotCaret.HIDE)
+          .setStyle("header, button[aria-label='Add photo'] { visibility: hidden !important; }");
+      new ScreenshotAssertions(BaselineStore.current()).assertMatches(name, feed.screenshot(options));
       return this;
     }
 }
