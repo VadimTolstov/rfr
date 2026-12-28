@@ -1,6 +1,6 @@
 ---
 name: unit-tests
-description: Правила быстрых изолированных unit-тестов Java/TypeScript: TDD, проверка публичного поведения, фейки, независимые ресурсы. Для JUnit extensions, EngineTestKit и интеграции Rangiffler используй также rfr-test-review.
+description: "Правила быстрых изолированных unit-тестов Java/TypeScript: TDD, проверка публичного поведения, фейки, независимые ресурсы. Для JUnit extensions, EngineTestKit и интеграции Rangiffler используй также rfr-test-review."
 ---
 
 # Unit Tests
