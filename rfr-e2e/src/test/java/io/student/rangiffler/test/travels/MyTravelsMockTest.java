@@ -23,6 +23,14 @@ public final class MyTravelsMockTest {
     private static final List<MockPhoto> OWN = Arrays.stream(MockPhoto.values()).filter(MockPhoto::own).toList();
 
     @Test
+    @DisplayName("Счётчик посещённых стран открывает именованный диалог с количеством фотографий")
+    void visitedCountriesOpenAsNamedDialog(Page page, @User TestUser user) {
+        TravelsLogin.open(page, user)
+            .clickVisitedCountries()
+            .checkThatCountriesAriaSnapshot("4 countries visited");
+    }
+
+    @Test
     @DisplayName("Отображаются только мои путешествия на mock-ленте")
     void onlyMyTravelsShowsOwnPhotos(@User TestUser user, Page page) {
         TravelsLogin.open(page, user)

@@ -13,6 +13,7 @@ import io.student.rangiffler.config.TestConfig;
 import io.student.rangiffler.data.MockPhoto;
 import io.student.rangiffler.domain.Notification;
 import io.student.rangiffler.ui.component.PhotoCard;
+import io.student.rangiffler.ui.component.PhotoDialog;
 import io.student.rangiffler.ui.component.Snackbar;
 
 import java.util.List;
@@ -50,7 +51,9 @@ public final class MyTravelsPage {
         onlyMyTravels = page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName(ONLY_MY_TRAVELS).setExact(true));
         withFriends = page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName(WITH_FRIENDS).setExact(true));
         visitedCountries = page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName(VISITED_COUNTRIES));
-        countries = page.getByRole(AriaRole.TOOLTIP);
+        countries = page.getByRole(AriaRole.DIALOG,
+            new Page.GetByRoleOptions().setName("Photos per country").setExact(true)
+        );
     }
 
     @Step("Во время загрузки ленты видны заглушки вместо карточек фото")
@@ -98,9 +101,51 @@ public final class MyTravelsPage {
         return this;
     }
 
+    @Step("Открыть диалог добавления фотографии")
+    public PhotoDialog clickAddPhoto() {
+        page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Add photo").setExact(true)).click();
+        return new PhotoDialog(page);
+    }
+
+    @Step("Открыть список посещённых стран")
+    public MyTravelsPage clickVisitedCountries() {
+        visitedCountries.click();
+        return this;
+    }
+
+    @Step("Проверить ARIA-снимок счётчика «{label}» и открытого списка стран")
+    public MyTravelsPage checkThatCountriesAriaSnapshot(String label) {
+        assertAll("Счётчик «" + label + "» и диалог посещённых стран не соответствуют ленте",
+            () -> PlaywrightAssertions.assertThat(visitedCountries).hasAttribute("aria-haspopup", "dialog"),
+            () -> PlaywrightAssertions.assertThat(visitedCountries).matchesAriaSnapshot("""
+                - button "%s" [expanded]:
+                  - /children: deep-equal
+                """.formatted(label)),
+            () -> PlaywrightAssertions.assertThat(countries).matchesAriaSnapshot("""
+                - dialog "Photos per country":
+                  - /children: deep-equal
+                  - heading "Photos per country" [level=6]
+                  - list:
+                    - listitem:
+                      - button "United States"
+                      - text: "1"
+                    - listitem:
+                      - button "Netherlands"
+                      - text: "1"
+                    - listitem:
+                      - button "France"
+                      - text: "1"
+                    - listitem:
+                      - button "Russian Federation"
+                      - text: "1"
+                """)
+        );
+        return this;
+    }
+
     @Step("Отобразить путешествия в {country}")
     public MyTravelsPage filterByCountry(String country) {
-        visitedCountries.click();
+        clickVisitedCountries();
         countries.getByText(country, new Locator.GetByTextOptions().setExact(true)).click();
         return this;
     }

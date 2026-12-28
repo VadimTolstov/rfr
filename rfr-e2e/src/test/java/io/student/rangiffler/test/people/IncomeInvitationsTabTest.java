@@ -2,6 +2,7 @@ package io.student.rangiffler.test.people;
 
 import com.microsoft.playwright.Page;
 import io.student.rangiffler.domain.FriendStatus;
+import io.student.rangiffler.domain.PeopleTab;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.jupiter.annotation.User;
@@ -11,6 +12,19 @@ import org.junit.jupiter.api.Test;
 
 @UiTest
 public final class IncomeInvitationsTabTest {
+  @Test
+  @DisplayName("Открытая панель People получает имя выбранной вкладки")
+  void tabsNameOpenPanel(Page page, @User TestUser user) {
+    PeopleLogin.open(page, user)
+      .checkThatTabsAriaSnapshot(PeopleTab.FRIENDS)
+      .clickAllPeopleTab()
+      .checkThatTabsAriaSnapshot(PeopleTab.ALL_PEOPLE)
+      .clickOutcomeInvitationsTab()
+      .checkThatTabsAriaSnapshot(PeopleTab.OUTCOME_INVITATIONS)
+      .clickIncomeInvitationsTab()
+      .checkThatTabsAriaSnapshot(PeopleTab.INCOME_INVITATIONS);
+  }
+
   @Test
   @DisplayName("Во вкладке входящих заявок показана только ожидающая заявка с кнопками принятия и отклонения")
   void shouldShowOnlyIncomeInvitationWithActions(
