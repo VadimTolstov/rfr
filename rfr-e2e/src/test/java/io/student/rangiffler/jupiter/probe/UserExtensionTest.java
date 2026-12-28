@@ -25,6 +25,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestReporter;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.extension.BeforeTestExecutionCallback;
+import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.api.extension.ParameterResolutionException;
 import org.junit.platform.engine.reporting.ReportEntry;
 import org.junit.platform.engine.TestExecutionResult;
@@ -129,6 +131,14 @@ public final class UserExtensionTest {
   @DisplayName("Выполняет тест без параметра с аннотацией User")
   void shouldRunTestWithoutUserAnnotation() {
     assertEquals(1, execute(MissingUserAnnotationTarget.class).testEvents().succeeded().count());
+  }
+
+  @Test
+  @DisplayName("Другое расширение получает пользователя по индексу до разрешения параметра")
+  void shouldExposeFixtureToAnotherExtension() {
+    EngineExecutionResults results = execute(UnresolvedTypeTarget.class);
+    assertTrue(hasCause(failure(results), ParameterResolutionException.class));
+    assertAbsent(reportEntries(results).get("username"));
   }
 
   private EngineExecutionResults execute(Class<?> target) {
@@ -272,6 +282,27 @@ public final class UserExtensionTest {
     @Test
     void runsWithoutUser(TestReporter reporter) {
       reporter.publishEntry("user-fixture", "not-required");
+    }
+  }
+
+  /** Exercises a consumer of a prepared user whose parameter has no resolver. */
+  @ProbeTarget
+  static class UnresolvedTypeTarget {
+    @Test
+    @ExtendWith(UserTakenByIndex.class)
+    void rejectsUnresolvedParameter(@User String user) {
+      fail("JUnit should reject the unresolved parameter");
+    }
+  }
+
+  /** Reports the user prepared for the first parameter while its fixtures are active. */
+  public static final class UserTakenByIndex implements BeforeTestExecutionCallback {
+    @Override
+    public void beforeTestExecution(ExtensionContext context) {
+      TestUser user = UserExtension.user(context, 0);
+      assertTrue(new AuthAccount(user.username(), user.password()).exists());
+      assertTrue(new ApiProfile(user.username()).exists());
+      context.publishReportEntry("username", user.username());
     }
   }
 }

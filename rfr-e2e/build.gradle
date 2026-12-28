@@ -77,7 +77,9 @@ tasks.withType(Test).configureEach {
 }
 
 test {
-    useJUnitPlatform()
+    useJUnitPlatform {
+        excludeTags 'probe-target'
+    }
     doFirst {
         if (filter.commandLineIncludePatterns.empty) {
             options { excludeTags 'ui' }
@@ -111,6 +113,7 @@ tasks.register('e2e', Test) {
     systemProperty 'rfr.environmentDb', 'true'
     useJUnitPlatform {
         includeTags 'ui'
+        excludeTags 'probe-target'
     }
 }
 

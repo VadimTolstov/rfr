@@ -21,9 +21,9 @@ public final class RegistrationPage {
   public RegistrationPage(Page page) {
     this.page = page;
     credentialsForm = new CredentialsForm(page);
-    signUpButton = page.getByRole(AriaRole.BUTTON, new GetByRoleOptions().setName("Sign up"));
+    signUpButton = page.getByRole(AriaRole.BUTTON, new GetByRoleOptions().setName(AuthLabel.SIGN_UP.text()));
     registrationSuccessMessage = page.getByText("Congratulations! You've registered!", new Page.GetByTextOptions().setExact(true));
-    signInLink = page.getByRole(AriaRole.LINK, new GetByRoleOptions().setName("Sign in"));
+    signInLink = page.getByRole(AriaRole.LINK, new GetByRoleOptions().setName(AuthLabel.SIGN_IN.text()));
   }
 
   @Step("Заполнить форму регистрации: {username} / {password} / {passwordConfirmation}")

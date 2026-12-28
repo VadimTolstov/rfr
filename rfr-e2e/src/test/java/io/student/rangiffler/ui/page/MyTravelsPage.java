@@ -18,6 +18,12 @@ import java.util.regex.Pattern;
 public final class MyTravelsPage {
     public static final String URL = TestConfig.frontUrl() + "/my-travels";
 
+    private static final String ONLY_MY_TRAVELS = "Only my travels";
+    private static final String WITH_FRIENDS = "With friends";
+    private static final String RESET_COUNTRY_FILTER = "Reset country filter";
+    private static final Pattern VISITED_COUNTRIES = Pattern.compile("^[0-9]+ countr(?:y|ies) visited$");
+    private static final String COUNTRY_FILTER_PREFIX = "Country filter: ";
+
     private final Page page;
     private final Locator cards;
     private final Locator onlyMyTravels;
@@ -28,9 +34,9 @@ public final class MyTravelsPage {
     public MyTravelsPage(Page page) {
         this.page = page;
         cards = page.getByRole(AriaRole.ARTICLE);
-        onlyMyTravels = page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Only my travels").setExact(true));
-        withFriends = page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("With friends").setExact(true));
-        visitedCountries = page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName(Pattern.compile("^[0-9]+ countr(?:y|ies) visited$")));
+        onlyMyTravels = page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName(ONLY_MY_TRAVELS).setExact(true));
+        withFriends = page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName(WITH_FRIENDS).setExact(true));
+        visitedCountries = page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName(VISITED_COUNTRIES));
         countries = page.getByRole(AriaRole.TOOLTIP);
     }
 
@@ -70,7 +76,7 @@ public final class MyTravelsPage {
     }
 
     private Locator countryFilter(String country) {
-        return page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Country filter: " + country).setExact(true));
+        return page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName(COUNTRY_FILTER_PREFIX + country).setExact(true));
     }
 
     @Step("Выбран фильтр страны {country}")
@@ -88,7 +94,7 @@ public final class MyTravelsPage {
     @Step("Отключить фильтр по стране {country}")
     public MyTravelsPage clickResetCountryFilter(String country) {
         countryFilter(country)
-                .getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Reset country filter").setExact(true))
+                .getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName(RESET_COUNTRY_FILTER).setExact(true))
                 .click();
         return this;
     }
