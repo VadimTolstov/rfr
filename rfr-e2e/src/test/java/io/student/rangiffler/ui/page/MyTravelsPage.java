@@ -4,7 +4,11 @@ import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.assertions.PlaywrightAssertions;
 import com.microsoft.playwright.options.AriaRole;
+import com.microsoft.playwright.options.ScreenshotAnimations;
+import com.microsoft.playwright.options.ScreenshotCaret;
 import io.qameta.allure.Step;
+import io.student.rangiffler.visual.BaselineStore;
+import io.student.rangiffler.visual.ScreenshotAssertions;
 import io.student.rangiffler.config.TestConfig;
 import io.student.rangiffler.data.MockPhoto;
 import io.student.rangiffler.domain.Notification;
@@ -30,6 +34,7 @@ public final class MyTravelsPage {
     private static final String COUNTRY_FILTER_PREFIX = "Country filter: ";
 
     private final Page page;
+    private final Locator feed;
     private final Locator cards;
     private final Locator skeletons;
     private final Locator onlyMyTravels;
@@ -39,6 +44,7 @@ public final class MyTravelsPage {
 
     public MyTravelsPage(Page page) {
         this.page = page;
+        feed = page.getByTestId("photo-feed");
         cards = page.getByRole(AriaRole.ARTICLE);
         skeletons = page.getByTestId("feed-skeletons");
         onlyMyTravels = page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName(ONLY_MY_TRAVELS).setExact(true));
@@ -156,5 +162,14 @@ public final class MyTravelsPage {
                 page.getByText(description, new Page.GetByTextOptions().setExact(true))
         ));
         return new PhotoCard(card, description);
+    }
+
+    @Step("Проверить скриншот ленты по эталону {name}")
+    public MyTravelsPage checkThatCardsScreenshot(String name) {
+      PlaywrightAssertions.assertThat(feed).hasAttribute("aria-busy", "false");
+      feed.getByRole(AriaRole.IMG).all().forEach(image -> PlaywrightAssertions.assertThat(image).hasJSProperty("complete", true));
+      new ScreenshotAssertions(BaselineStore.current()).assertMatches(name, feed.screenshot(
+          new Locator.ScreenshotOptions().setAnimations(ScreenshotAnimations.DISABLED).setCaret(ScreenshotCaret.HIDE)));
+      return this;
     }
 }

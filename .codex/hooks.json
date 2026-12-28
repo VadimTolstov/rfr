@@ -12,15 +12,6 @@
             "statusMessage": "Проверка Git-команды по правилам проекта"
           }
         ]
-      },
-      {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "rtk hook codex"
-          }
-        ]
       }
     ],
     "PostToolUse": [
@@ -32,7 +23,20 @@
             "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File .codex/hooks/project-policy.ps1",
             "commandWindows": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File .codex/hooks/project-policy.ps1",
             "timeout": 600,
-            "statusMessage": "Запуск check-code.bat после изменения Java или TSX"
+            "statusMessage": "Запуск check-code.bat после изменения Java, TS или TSX"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "pwsh -NoProfile -File .codex/hooks/version-bump.ps1",
+            "commandWindows": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File .codex/hooks/version-bump.ps1",
+            "timeout": 30,
+            "statusMessage": "Проверка версий фронтенда, API и auth"
           }
         ]
       }

@@ -3,7 +3,11 @@ package io.student.rangiffler.ui.component;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.assertions.PlaywrightAssertions;
 import com.microsoft.playwright.options.AriaRole;
+import com.microsoft.playwright.options.ScreenshotAnimations;
+import com.microsoft.playwright.options.ScreenshotCaret;
 import io.qameta.allure.Step;
+import io.student.rangiffler.visual.BaselineStore;
+import io.student.rangiffler.visual.ScreenshotAssertions;
 import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
@@ -48,7 +52,7 @@ public final class PhotoCard {
         Locator button = card.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("like").setExact(true));
         assertAll("Карточка «" + description + "» должна показывать кнопку лайка и счётчик " + likes,
             () -> PlaywrightAssertions.assertThat(button).isVisible(),
-            () -> PlaywrightAssertions.assertThat(card.getByTestId("photo-likes")).hasText(likes + (likes == 1 ? " like" : " likes"))
+            () -> PlaywrightAssertions.assertThat(card.getByTestId("photo-likes")).hasText(likesText(likes))
         );
         return this;
     }
@@ -68,5 +72,32 @@ public final class PhotoCard {
 
     private Locator ownerMenu() {
         return card.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName(PHOTO_ACTIONS).setExact(true));
+    }
+
+    @Step("Проверить ARIA-снимок фото {this.description}: страна {country}, меню владельца {own}, лайк нажат {liked}, лайков {likes}")
+    public PhotoCard checkThatAriaSnapshot(String country, boolean own, boolean liked, int likes) {
+      PlaywrightAssertions.assertThat(card).matchesAriaSnapshot("""
+          - article "%1$s %2$s":
+            - /children: deep-equal
+            - img "%2$s"
+            - text: %1$s
+          %3$s  - paragraph: %2$s
+            - button "like" [pressed=%4$b]
+            - paragraph: %5$s
+          """.formatted(country, description, own ? "  - button \"Photo actions\"\n" : "", liked, likesText(likes)));
+      return this;
+    }
+
+    @Step("Проверить скриншот фото {this.description} по эталону {name}")
+    public PhotoCard checkThatScreenshot(String name) {
+      PlaywrightAssertions.assertThat(card.getByRole(AriaRole.IMG, new Locator.GetByRoleOptions().setName(description).setExact(true)))
+          .hasJSProperty("complete", true);
+      new ScreenshotAssertions(BaselineStore.current()).assertMatches(name, card.screenshot(
+          new Locator.ScreenshotOptions().setAnimations(ScreenshotAnimations.DISABLED).setCaret(ScreenshotCaret.HIDE)));
+      return this;
+    }
+
+    private String likesText(int likes) {
+      return likes + (likes == 1 ? " like" : " likes");
     }
 }

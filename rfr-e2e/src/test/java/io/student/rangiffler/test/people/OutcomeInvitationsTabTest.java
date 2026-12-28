@@ -1,6 +1,7 @@
 package io.student.rangiffler.test.people;
 
 import com.microsoft.playwright.Page;
+import io.student.rangiffler.domain.FriendStatus;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.jupiter.annotation.User;
@@ -34,5 +35,15 @@ public final class OutcomeInvitationsTabTest {
         .clickPeople()
         .clickOutcomeInvitationsTab()
         .checkThatOutcomeInvitationsAreEmpty();
+  }
+
+  @Test
+  @DisplayName("Строка приглашённого совпадает с ARIA-снимком")
+  void inviteeRowMatchesAriaSnapshot(Page page, @User(outcomeInvitations = 1) TestUser user) {
+    PeopleLogin.open(page, user)
+        .clickOutcomeInvitationsTab()
+        .table()
+        .row(user.outcomeInvitations().getFirst().username())
+        .checkThatAriaSnapshot("Russian Federation", FriendStatus.INVITATION_SENT);
   }
 }

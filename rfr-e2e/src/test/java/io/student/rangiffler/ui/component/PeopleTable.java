@@ -156,7 +156,8 @@ public final class PeopleTable {
         return this;
     }
 
-    private PeopleRow row(String username) {
+    @Step("Найти строку пользователя {username}")
+    public PeopleRow row(String username) {
         return new PeopleRow(matchingRows(username), username);
     }
 

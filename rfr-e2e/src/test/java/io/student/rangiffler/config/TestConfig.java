@@ -1,5 +1,6 @@
 package io.student.rangiffler.config;
 
+import java.nio.file.Path;
 import java.util.Locale;
 
 public final class TestConfig {
@@ -55,6 +56,18 @@ public final class TestConfig {
 
   public static String apiMigrations() {
     return value("apiMigrations", "../rfr-api/src/main/resources/db/migration/rangiffler-api");
+  }
+
+  public static Path screenshotDir() {
+    return Path.of(value("screenshotDir", "src/test/resources/screenshots"));
+  }
+
+  public static boolean updateScreenshots() {
+    return Boolean.parseBoolean(value("updateScreenshots", "false"));
+  }
+
+  public static String browserTimezone() {
+    return value("browserTimezone", "UTC");
   }
 
   public static String browser() {

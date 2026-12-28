@@ -46,6 +46,9 @@ E2E-тесты Rangiffler: JUnit Jupiter 6.1.3, Playwright Java 1.63, Allure 3 �
 | `rfr.browser` | `RFR_BROWSER` | `chromium` |
 | `rfr.headless` | `RFR_HEADLESS` | `true` |
 | `rfr.testIdAttribute` | `RFR_TEST_ID_ATTRIBUTE` | `data-test-id` |
+| `rfr.screenshotDir` | `RFR_SCREENSHOT_DIR` | `src/test/resources/screenshots` |
+| `rfr.updateScreenshots` | `RFR_UPDATE_SCREENSHOTS` | `false` |
+| `rfr.browserTimezone` | `RFR_BROWSER_TIMEZONE` | `UTC` |
 | `rfr.browserLocale` | `RFR_BROWSER_LOCALE` | `en-US` |
 | `rfr.screenWidth` | `RFR_SCREEN_WIDTH` | `1920` |
 | `rfr.screenHeight` | `RFR_SCREEN_HEIGHT` | `1080` |
@@ -63,6 +66,7 @@ E2E-тесты Rangiffler: JUnit Jupiter 6.1.3, Playwright Java 1.63, Allure 3 �
 |---|---|
 | `config` | `TestConfig` |
 | `jupiter` | интеграция с JUnit: `annotation` (`@UiTest`, `@User`, `@Session`, `@ProbeTarget`), `extension` (`BrowserOptions`, `UserExtension`, `SessionExtension`), `condition` (`ProbeTargetCondition`), `probe` (`UserExtensionTest`, `SessionExtensionTest`) |
+| `visual` | `BaselineStore` хранит эталоны, `ScreenshotAssertions` сравнивает PNG через `image-comparison`, `ScreenshotDiff` содержит изображения для отчёта |
 | `network` | `GqlStubs` перехватывает GraphQL-операции в одном браузерном контексте. `hold` удерживает запрос, `shouldReturnBody` возвращает подготовленный ответ, `error` моделирует ошибку, `shouldPatchBody` меняет значения настоящего ответа по JSON Path и отменяет запрос при отсутствии совпадений |
 | `session` | `GuestSession` и `UserSession` для параметров UI-тестов, `fixture` — владельцы дополнительных браузерных контекстов |
 | `data` | `TestUser`, `TearDown` |
@@ -81,6 +85,18 @@ E2E-тесты Rangiffler: JUnit Jupiter 6.1.3, Playwright Java 1.63, Allure 3 �
 `MyTravelsMockTest` проверяет состав ленты по ожидаемым странам, описаниям и фрагментам изображений из `MockPhoto`. Карточки проверяются независимо от порядка.
 
 `ExtendWithPlacesTest` через `EngineTestKit` проверяет, что при регистрации на уровне класса `beforeAll` и `afterAll` оборачивают оба теста ровно один раз. Примеры локальной регистрации используют отдельный резолвер параметров без callbacks уровня класса.
+
+## Скриншоты и ARIA
+
+`MyTravelsVisualTest` сравнивает карточку Парижа и ленту своих фото с файлами `<rfr.screenshotDir>/<ОС>/<браузер>/<ширина>x<высота>/<имя>.png`. Относительный путь считается от каталога модуля. Поддерживаются `macos`, `windows` и `linux`. В комплекте урока есть эталоны только для macOS и Chromium при 1920×1080. Размеры каталога берутся из `rfr.screenWidth` и `rfr.screenHeight`. Снимки при 390×844 записываются в отдельный каталог `390x844`.
+
+`BrowserOptions` задаёт основному и дополнительным контекстам масштаб 1, светлую схему и ограничение анимации. Размер экрана и окна, локаль и часовой пояс берутся из `TestConfig`. Для сравнения используйте те же настройки, что при записи.
+
+Цветовой допуск равен нулю. По умолчанию даже один отличающийся пиксель вызывает ошибку. При отсутствии файла `MissingBaselineException` прерывает тест. Несовпадение размера или изображения приводит к `ScreenshotMismatchError`. Расширение `ScreenshotDiffExtension` из `@UiTest` находит ошибки в том числе внутри `assertAll`, причин и подавленных исключений и прикладывает эталон, снимок и разницу в формате `application/vnd.allure.image.diff`. При разных размерах изображений маска совмещает их по левому верхнему углу. Красным отмечены изменившиеся пиксели, оранжевым — исчезнувшие, синим — добавленные. Остальные области прозрачны.
+
+Для явной записи эталонов используйте `./gradlew :rfr-e2e:e2e --tests "*MyTravelsVisualTest" -Drfr.updateScreenshots=true`. Отсутствующие и отличающиеся файлы записываются, а тест завершается со статусом пропуска через `BaselineWrittenException`. Совпавший файл остаётся без изменений. Проверьте записанные изображения и повторите запуск без флага.
+
+`MyTravelsMockTest` проверяет ARIA-снимки карточек. Для Friends, Income и Outcome при ширине от 900 пикселей проверяется строка таблицы `row`, при меньшей ширине — карточка `listitem`. В обоих случаях проверяются данные пользователя и действия для его статуса.
 
 ## Агент
 

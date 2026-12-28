@@ -165,9 +165,9 @@ Call log:
 - **Б1. Сообщение падения:** `org.opentest4j.AssertionFailedError: Locator expected to have count`, `Expected: 1`, `Received: 0`. [Полный фрагмент сообщения](#красная-проверка).
 - **Б3. TraceViewer:** [снимок выбора Friends во втором контексте](b3-session-trace.png).
 
-**Промпт по правилу владения**
+**Промпт по правилу владения (адаптирован для Codex)**
 
-> В `.claude/skills/rfr-test-review/SKILL.md` дополни правило 6 (у нас возможно оно не 6) (владение вторым контекстом) трассировкой сессии: стартует `SessionExtension` сразу после создания контекста и до входа; `Tracing` лежит в Store по ключу `trace-<index>`; останавливает и прикладывает `SessionExtension.afterTestExecution`, а не `close()` фикстуры, потому что Store закрывается после завершения теста в Allure; у зеленого теста trace не сохраняется. Одно-два предложения, стиль остальных правил.
+> В `.agents/skills/rfr-test-review/SKILL.md` дополни правило о владении вторым контекстом трассировкой сессии: стартует `SessionExtension` сразу после создания контекста и до входа; `Tracing` лежит в Store по ключу `trace-<index>`; останавливает и прикладывает `SessionExtension.afterTestExecution`, а не `close()` фикстуры, потому что Store закрывается после завершения теста в Allure; у зеленого теста trace не сохраняется. Одно-два предложения, стиль остальных правил.
 
 **Ответ агента**
 

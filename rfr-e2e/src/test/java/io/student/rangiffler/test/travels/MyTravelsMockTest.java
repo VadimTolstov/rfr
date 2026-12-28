@@ -8,6 +8,8 @@ import io.student.rangiffler.jupiter.annotation.User;
 import io.student.rangiffler.ui.page.MyTravelsPage;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 import java.util.Arrays;
 import java.util.List;
@@ -88,5 +90,15 @@ public final class MyTravelsMockTest {
                 .checkThatCards(OWN)
                 .card(MockPhoto.PARIS.description())
                 .checkThatLikes(MockPhoto.PARIS.likes());
+    }
+
+    @ParameterizedTest
+    @EnumSource(MockPhoto.class)
+    @DisplayName("Карточка mock-ленты совпадает с ARIA-снимком")
+    void cardMatchesAriaSnapshot(MockPhoto photo, Page page, @User TestUser user) {
+      TravelsLogin.open(page, user)
+          .clickWithFriends()
+          .card(photo.description())
+          .checkThatAriaSnapshot(photo.country(), photo.own(), false, photo.likes());
     }
 }

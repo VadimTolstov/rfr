@@ -1,6 +1,7 @@
 package io.student.rangiffler.domain;
 
 import java.util.Set;
+import java.util.stream.Stream;
 
 /** Defines the expected controls in a people row for each relationship status. */
 public enum FriendStatus {
@@ -21,6 +22,11 @@ public enum FriendStatus {
 
   public Set<PeopleAction> buttons() {
     return buttons;
+  }
+
+  public Stream<String> labels() {
+    return Stream.concat(waiting ? Stream.of("Waiting...") : Stream.empty(),
+        buttons.stream().sorted().map(PeopleAction::label));
   }
 
   public boolean waiting() {

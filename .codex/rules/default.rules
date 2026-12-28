@@ -12,6 +12,11 @@ prefix_rule(pattern = ["rtk", "proxy", "git", "push"], decision = "forbidden", j
 prefix_rule(pattern = ["rtk.exe", "git", "push"], decision = "forbidden", justification = "Push only by user manually")
 prefix_rule(pattern = ["rtk.exe", "proxy", "git", "push"], decision = "forbidden", justification = "Push only by user manually")
 prefix_rule(pattern = ["git", "rm"], decision = "forbidden", justification = "Use .bak rename instead of deletion")
+prefix_rule(pattern = ["git", "clean"], decision = "forbidden", justification = "Preserve untracked files")
+prefix_rule(pattern = ["Remove-Item"], decision = "forbidden", justification = "Use .bak rename instead of deletion")
+prefix_rule(pattern = ["/bin/rm"], decision = "forbidden", justification = "Use .bak rename instead of deletion")
+prefix_rule(pattern = ["command", "rm"], decision = "forbidden", justification = "Use .bak rename instead of deletion")
+prefix_rule(pattern = ["xargs", "rm"], decision = "forbidden", justification = "Use .bak rename instead of deletion")
 prefix_rule(pattern = ["git", "send-email"], decision = "forbidden", justification = "No email publication")
 prefix_rule(pattern = ["gh", "pr", "create"], decision = "forbidden", justification = "PR only by user manually")
 # Разрешаем безопасные git-операции для ясности
