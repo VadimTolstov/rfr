@@ -2,6 +2,7 @@ package io.student.rangiffler.network;
 
 /** Identifies the GraphQL operations intercepted by browser tests. */
 public enum GqlOperationName {
+    GET_USER("GetUser"),
     GET_FRIENDS("GetFriends"),
     GET_PEOPLE("GetPeople"),
     GET_FEED("GetFeed"),

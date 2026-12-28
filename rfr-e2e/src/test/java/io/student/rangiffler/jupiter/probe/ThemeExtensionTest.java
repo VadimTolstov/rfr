@@ -1,5 +1,7 @@
 package io.student.rangiffler.jupiter.probe;
 
+import com.microsoft.playwright.Browser;
+import com.microsoft.playwright.BrowserContext;
 import com.microsoft.playwright.Page;
 import io.student.rangiffler.jupiter.annotation.ProbeTarget;
 import io.student.rangiffler.jupiter.annotation.Session;
@@ -54,6 +56,20 @@ public final class ThemeExtensionTest {
   @DisplayName("Гостевая сессия использует тему теста")
   void themeReachesSessionContext() throws Exception {
     assertEquals(NIGHT, appearance(SessionThemeTarget.class));
+  }
+
+  @Test
+  @DisplayName("Новая страница основного контекста получает тёмную тему и цветовую схему")
+  void themeReachesNewPageInMainContext() throws Exception {
+    assertEquals(Map.of("theme", "dark", "background", "rgb(15, 21, 19)", "prefersDark", "true"),
+      appearance(NewPageThemeTarget.class));
+  }
+
+  @Test
+  @DisplayName("Тема гостевой сессии не открывает страницу в основном контексте")
+  void sessionOnlyTestDoesNotOpenMainPage() throws Exception {
+    assertEquals(Map.of("theme", "dark", "primary", "0", "total", "1", "contexts", "2"),
+      appearance(SessionOnlyThemeTarget.class));
   }
 
   private Map<String, String> appearance(Class<?> target) throws Exception {
@@ -124,5 +140,39 @@ final class SessionThemeTarget {
   @Theme(DARK)
   void reportTheme(@Session GuestSession guest, TestReporter reporter) {
     reporter.publishEntry(guest.landingPage().theme());
+  }
+}
+
+/** Observes a page created by the scenario after Jupiter supplied the first page. */
+@ProbeTarget
+@UiTest
+final class NewPageThemeTarget {
+  @Test
+  @Theme(DARK)
+  void reportTheme(Page page, TestReporter reporter) {
+    try (Page extra = page.context().newPage()) {
+      var appearance = new LandingPage(extra).open().theme();
+      reporter.publishEntry(Map.of(
+        "theme", appearance.get("theme"),
+        "background", appearance.get("background"),
+        "prefersDark", extra.evaluate("matchMedia('(prefers-color-scheme: dark)').matches").toString()
+      ));
+    }
+  }
+}
+
+/** Observes the allocation of pages without requesting the primary page. */
+@ProbeTarget
+@UiTest
+final class SessionOnlyThemeTarget {
+  @Test
+  @Theme(DARK)
+  void reportTheme(@Session GuestSession guest, BrowserContext primary, Browser browser, TestReporter reporter) {
+    reporter.publishEntry(Map.of(
+      "theme", guest.landingPage().theme().get("theme"),
+      "primary", Integer.toString(primary.pages().size()),
+      "total", Integer.toString(browser.contexts().stream().mapToInt(context -> context.pages().size()).sum()),
+      "contexts", Integer.toString(browser.contexts().size())
+    ));
   }
 }
