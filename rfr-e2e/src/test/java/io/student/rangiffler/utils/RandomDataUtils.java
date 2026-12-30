@@ -24,7 +24,11 @@ public final class RandomDataUtils {
   }
 
   public static int randomLikeCount() {
-    return ThreadLocalRandom.current().nextInt(11, 9973);
+    int likes;
+    do {
+      likes = ThreadLocalRandom.current().nextInt(11, 9973);
+    } while (likes % 10 == 0);
+    return likes;
   }
 
   private static String randomSuffix(int length) {
