@@ -4,6 +4,7 @@ import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserContext;
 import com.microsoft.playwright.Tracing;
 import com.microsoft.playwright.impl.junit.BrowserExtension;
+import io.qameta.allure.junitplatform.AllureJunitPlatform;
 import io.student.rangiffler.data.TearDown;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.jupiter.annotation.Session;
@@ -12,6 +13,7 @@ import io.student.rangiffler.jupiter.annotation.User;
 import io.student.rangiffler.network.GqlStubs;
 import io.student.rangiffler.session.GuestSession;
 import io.student.rangiffler.session.UserSession;
+import io.student.rangiffler.session.fixture.AllureSessionFixture;
 import io.student.rangiffler.session.fixture.GuestSessionFixture;
 import io.student.rangiffler.session.fixture.SessionFixture;
 import io.student.rangiffler.session.fixture.UserSessionFixture;
@@ -94,8 +96,11 @@ public final class SessionExtension implements BeforeTestExecutionCallback, Afte
     BrowserContext session = browser.newContext(new BrowserOptions().getOptions().contextOptions);
     Optional<GqlStubs> stubs = parameter.getAnnotation(Session.class).useStubs()
         ? Optional.of(new GqlStubs(session)) : Optional.empty();
-    SessionFixture<?> fixture = user.<SessionFixture<?>>map(account -> new UserSessionFixture(session, account, stubs))
+    SessionFixture<?> origin = user.<SessionFixture<?>>map(account -> new UserSessionFixture(session, account, stubs))
         .orElseGet(() -> new GuestSessionFixture(session, stubs));
+    SessionFixture<?> fixture = new AllureSessionFixture<>(
+        origin, user.map(TestUser::username).orElse("guest"), AllureJunitPlatform.scopeKey(context.getUniqueId())
+    );
     ExtensionContext.Store store = context.getStore(NAMESPACE);
     store.put(index, fixture);
     // Store closes resources in reverse order, so routes are removed while the context is open.
