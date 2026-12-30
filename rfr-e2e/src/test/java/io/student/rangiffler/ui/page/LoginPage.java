@@ -47,7 +47,7 @@ public final class LoginPage {
   }
 
   @Step("Заполнить форму входа для {username}")
-  public LoginPage fillLoginForm(String username, String password) {
+  public LoginPage fillLoginForm(String username, @Param(mode = Parameter.Mode.MASKED) String password) {
     credentialsForm.fillLoginCredentials(username, password);
     return this;
   }
