@@ -34,6 +34,13 @@ public final class SecretRedaction implements TestLifecycleListener, ContainerLi
     });
   }
 
+  List<Parameter> hiddenParameters(FixtureResult fixture) {
+    return secrets(Stream.of(fixture)).stream()
+        .map(secret -> new Parameter().setName("fixtureSecret").setValue(secret)
+            .setMode(Parameter.Mode.HIDDEN).setExcluded(true))
+        .toList();
+  }
+
   private List<String> secrets(Stream<? extends ExecutableItem> roots) {
     return roots.flatMap(this::parameters)
         .filter(parameter -> parameter.getMode() == Parameter.Mode.HIDDEN || parameter.getMode() == Parameter.Mode.MASKED)

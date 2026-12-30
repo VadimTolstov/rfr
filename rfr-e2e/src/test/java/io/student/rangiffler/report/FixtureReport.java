@@ -35,6 +35,12 @@ public final class FixtureReport {
       lifecycle.updateFixture(key, fixture -> {
         ResultsUtils.getStatus(failure).ifPresent(fixture::setStatus);
         ResultsUtils.getStatusDetails(failure).ifPresent(fixture::setStatusDetails);
+        // JUnit also writes setup failures to the test result before Allure serializes the container.
+        if (lifecycle.getCurrentRootKey().filter(key::equals).isPresent()) {
+          lifecycle.updateTestMetadata(metadata ->
+              metadata.getParameters().addAll(new SecretRedaction().hiddenParameters(fixture))
+          );
+        }
       });
       throw failure;
     } finally {
