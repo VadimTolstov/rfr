@@ -1,0 +1,23 @@
+{
+  "data": {
+    "users": {
+      "edges": [
+        {
+          "node": {
+            "id": "27dad95c-1611-4f15-9b82-b1d16b1ea3ee",
+            "username": "gql_stub_user",
+            "firstname": null,
+            "surname": null,
+            "avatar": null,
+            "location": {"code": "ru", "name": "Russian Federation", "flag": "", "__typename": "Country"},
+            "friendStatus": "NOT_FRIEND",
+            "__typename": "User"
+          },
+          "__typename": "UserEdge"
+        }
+      ],
+      "pageInfo": {"hasPreviousPage": false, "hasNextPage": false, "__typename": "PageInfo"},
+      "__typename": "UserConnection"
+    }
+  }
+}

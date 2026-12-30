@@ -1,0 +1,53 @@
+Прогон 1
+JUnit io.student.rangiffler.test.people.FriendshipActionErrorTest 2026-12-16T09:24:13.874Z tests=2 failures=0 errors=0 skipped=0 time=7.025s
+При BAD_REQUEST во время отправки заявки отображается сообщение сервера | 5.482s
+При INTERNAL_ERROR во время отправки заявки отображается общее сообщение интерфейса | 5.464s
+Allure io.student.rangiffler.test.people.FriendshipActionErrorTest.internalErrorShowsFrontText | passed
+passed | Ответить на GraphQL-операцию FriendshipAction ошибкой INTERNAL_ERROR: Internal failure 7dadb685-b03f-4597-bf04-66ccc68aa0da
+passed | Проверить уведомление «Can not send invitation»
+passed | Проверить статус Not a friend в строке пользователя: rfr_301f5c48
+Allure io.student.rangiffler.test.people.FriendshipActionErrorTest.badRequestShowsServerText | passed
+passed | Ответить на GraphQL-операцию FriendshipAction ошибкой BAD_REQUEST: Invitation to rfr_223327da refused 42447efc-351a-4f0a-bf46-06b00c0b1ec2
+passed | Проверить уведомление с текстом сервера: Invitation to rfr_223327da refused 42447efc-351a-4f0a-bf46-06b00c0b1ec2
+passed | Проверить статус Not a friend в строке пользователя: rfr_223327da
+
+Прогон 2
+JUnit io.student.rangiffler.test.people.FriendshipActionErrorTest 2026-12-16T09:24:31.705Z tests=2 failures=0 errors=0 skipped=0 time=6.766s
+При BAD_REQUEST во время отправки заявки отображается сообщение сервера | 5.329s
+При INTERNAL_ERROR во время отправки заявки отображается общее сообщение интерфейса | 5.343s
+Allure io.student.rangiffler.test.people.FriendshipActionErrorTest.badRequestShowsServerText | passed
+passed | Ответить на GraphQL-операцию FriendshipAction ошибкой BAD_REQUEST: Invitation to rfr_d562e3c3 refused 5f368ac9-91b8-41af-a2e6-aff9ba0cbc51
+passed | Проверить уведомление с текстом сервера: Invitation to rfr_d562e3c3 refused 5f368ac9-91b8-41af-a2e6-aff9ba0cbc51
+passed | Проверить статус Not a friend в строке пользователя: rfr_d562e3c3
+Allure io.student.rangiffler.test.people.FriendshipActionErrorTest.internalErrorShowsFrontText | passed
+passed | Ответить на GraphQL-операцию FriendshipAction ошибкой INTERNAL_ERROR: Internal failure ebd88d1b-6663-450e-835d-cf1595df879e
+passed | Проверить уведомление «Can not send invitation»
+passed | Проверить статус Not a friend в строке пользователя: rfr_9a342997
+
+Прогон 3
+JUnit io.student.rangiffler.test.people.FriendshipActionErrorTest 2026-12-16T09:24:58.183Z tests=2 failures=0 errors=0 skipped=0 time=7.66s
+При BAD_REQUEST во время отправки заявки отображается сообщение сервера | 5.995s
+При INTERNAL_ERROR во время отправки заявки отображается общее сообщение интерфейса | 6.005s
+Allure io.student.rangiffler.test.people.FriendshipActionErrorTest.badRequestShowsServerText | passed
+passed | Ответить на GraphQL-операцию FriendshipAction ошибкой BAD_REQUEST: Invitation to rfr_376c42e6 refused c08c1ce1-5841-42aa-ab98-c4bb4d992604
+passed | Проверить уведомление с текстом сервера: Invitation to rfr_376c42e6 refused c08c1ce1-5841-42aa-ab98-c4bb4d992604
+passed | Проверить статус Not a friend в строке пользователя: rfr_376c42e6
+Allure io.student.rangiffler.test.people.FriendshipActionErrorTest.internalErrorShowsFrontText | passed
+passed | Ответить на GraphQL-операцию FriendshipAction ошибкой INTERNAL_ERROR: Internal failure 57261a85-40c2-45e0-aef0-5e2b278740bd
+passed | Проверить уведомление «Can not send invitation»
+passed | Проверить статус Not a friend в строке пользователя: rfr_d63d897f
+
+Регрессия
+JUnit io.student.rangiffler.test.people.FriendshipActionsTest 2026-12-16T09:25:17.737Z tests=6 failures=0 errors=0 skipped=0 time=22.174s
+После принятия заявки оба пользователя видят друг друга в друзьях | 9.076s
+После отклонения заявка исчезает у получателя и отправителя | 6.877s
+После отмены заявка исчезает из входящих у адресата | 6.073s
+После удаления получателем дружба исчезает у обоих пользователей | 6.568s
+Получатель видит входящую заявку, отправленную из другой сессии | 6.663s
+После удаления отправителем дружба исчезает у обоих пользователей | 6.152s
+JUnit io.student.rangiffler.test.profile.ProfileTest 2026-12-16T09:25:17.737Z tests=2 failures=0 errors=0 skipped=0 time=9.469s
+Сброс изменений возвращает сохранённые значения профиля | 7.958s
+Сохранение профиля и чтение данных после перезагрузки | 6.907s
+
+git grep -n '"Can not send invitation"' rfr-e2e/src
+rfr-e2e/src/test/java/io/student/rangiffler/domain/Notification.java:6:  INVITATION_NOT_SENT("Can not send invitation"),

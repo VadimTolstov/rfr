@@ -11,6 +11,7 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.function.Executable;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 /** Encapsulates the controls and relationship indicators inside a people row. */
 public final class PeopleRow {
@@ -22,16 +23,18 @@ public final class PeopleRow {
     this.row = row;
   }
 
-  Stream<Executable> statusChecks(FriendStatus status) {
-    return Stream.of(
-      Stream.<Executable>of(() -> assertThat(row).hasCount(1)),
-      status.buttons().stream().<Executable>map(button -> () -> assertThat(button(row, button)).hasCount(1)),
-      Stream.<Executable>of(
-        () -> assertThat(row.getByRole(AriaRole.BUTTON)).hasCount(status.buttons().size()),
-        () -> assertThat(row.locator("div:has(> button)").getByText("Waiting...", new GetByTextOptions().setExact(true)))
-          .hasCount(status.waiting() ? 1 : 0)
-      )
-    ).flatMap(checks -> checks);
+  void checkThatStatus(FriendStatus status) {
+    Stream<Executable> buttons = status.buttons().stream()
+      .map(button -> () -> assertThat(button(row, button)).hasCount(1));
+    Stream<Executable> checks = Stream.of(
+      () -> assertThat(row).hasCount(1),
+      () -> assertThat(row.getByRole(AriaRole.BUTTON)).hasCount(status.buttons().size()),
+      () -> assertThat(row.locator("div:has(> button)").getByText("Waiting...", new GetByTextOptions().setExact(true)))
+        .hasCount(status.waiting() ? 1 : 0)
+    );
+    assertAll("Строка пользователя " + username + " не соответствует статусу " + status,
+      Stream.concat(checks, buttons)
+    );
   }
 
   @Step("Нажать Cancel у пользователя {this.username}")

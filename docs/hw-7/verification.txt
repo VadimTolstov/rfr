@@ -1,0 +1,85 @@
+JUnit XML summary, 2026-12-18
+Suite | start (UTC) | tests | failures | errors | skipped
+
+.\gradlew.bat e2e --tests '*GqlStubsIsolationTest' --tests '*GqlStubsExtensionTest' --tests '*FriendshipActionErrorTest' --tests '*FeedLikesPatchTest' --tests '*FeedLoaderTest'
+
+Run 1 (10 passed)
+GqlStubsExtensionTest 2026-12-18T11:11:29.965Z 4 0 0 0
+FriendshipActionErrorTest 2026-12-18T11:11:36.478Z 2 0 0 0
+GqlStubsIsolationTest 2026-12-18T11:11:37.286Z 2 0 0 0
+FeedLikesPatchTest 2026-12-18T11:11:29.965Z 1 0 0 0
+FeedLoaderTest 2026-12-18T11:11:29.965Z 1 0 0 0
+
+Run 2 (10 passed)
+GqlStubsExtensionTest 2026-12-18T11:11:54.037Z 4 0 0 0
+FriendshipActionErrorTest 2026-12-18T11:11:54.037Z 2 0 0 0
+GqlStubsIsolationTest 2026-12-18T11:12:00.661Z 2 0 0 0
+FeedLikesPatchTest 2026-12-18T11:12:01.329Z 1 0 0 0
+FeedLoaderTest 2026-12-18T11:11:54.037Z 1 0 0 0
+
+Run 3 (10 passed)
+GqlStubsExtensionTest 2026-12-18T11:12:20.948Z 4 0 0 0
+FriendshipActionErrorTest 2026-12-18T11:12:20.948Z 2 0 0 0
+GqlStubsIsolationTest 2026-12-18T11:12:27.950Z 2 0 0 0
+FeedLikesPatchTest 2026-12-18T11:12:28.633Z 1 0 0 0
+FeedLoaderTest 2026-12-18T11:12:20.948Z 1 0 0 0
+
+.\gradlew.bat :rfr-e2e:test (75 passed)
+BrowserDimensionsTest 2026-12-18T11:13:02.165Z 2 0 0 0
+AllureEnvironmentExtensionTest 2026-12-18T11:12:55.008Z 7 0 0 0
+DatabasePoolsExtensionTest 2026-12-18T11:12:55.008Z 1 0 0 0
+StandReadinessExtensionTest 2026-12-18T11:12:55.430Z 10 0 0 0
+StandSchemaExtensionTest 2026-12-18T11:13:00.644Z 2 0 0 0
+SuiteExtension 2026-12-18T11:13:00.368Z 25 0 0 0
+UserExtensionTest 2026-12-18T11:12:58.052Z 10 0 0 0
+UsersQueueExtensionTest 2026-12-18T11:13:02.361Z 4 0 0 0
+Места установки @ExtendWith 2026-12-18T11:12:57.218Z 10 0 0 0
+UserFixtureOwnershipTest 2026-12-18T11:12:55.008Z 4 0 0 0
+
+.\gradlew.bat e2e
+First attempt interrupted: Gradle build daemon disappeared unexpectedly
+Full rerun (50 passed, 1 skipped)
+BrowserDimensionsTest 2026-12-18T11:15:25.361Z 1 0 0 0
+GqlStubsExtensionTest 2026-12-18T11:14:19.891Z 4 0 0 0
+SessionExtensionTest 2026-12-18T11:14:19.891Z 9 0 0 0
+GuestSessionIsolationTest 2026-12-18T11:14:36.298Z 1 0 0 0
+LoginNegativeTest 2026-12-18T11:14:38.198Z 2 0 0 0
+LogoutIsolationTest 2026-12-18T11:14:40.550Z 1 0 0 0
+DbUserTest 2026-12-18T11:14:26.896Z 1 0 0 0
+MainPageTest 2026-12-18T11:14:30.097Z 1 0 0 0
+FriendshipActionErrorTest 2026-12-18T11:14:47.560Z 2 0 0 0
+FriendshipActionsTest 2026-12-18T11:14:51.636Z 6 0 0 0
+FriendsTabTest 2026-12-18T11:14:41.008Z 2 0 0 0
+GqlStubsIsolationTest 2026-12-18T11:14:51.711Z 2 0 0 0
+IncomeInvitationsTabTest 2026-12-18T11:15:05.167Z 2 0 0 0
+OutcomeInvitationsTabTest 2026-12-18T11:15:16.886Z 2 0 0 0
+PeopleLoaderTest 2026-12-18T11:15:20.936Z 1 0 0 0
+UserFixturePreconditionsTest 2026-12-18T11:15:21.596Z 1 0 0 0
+UserFixtureStoreCleanupTest 2026-12-18T11:15:08.241Z 1 0 0 0
+ProfileTest 2026-12-18T11:14:56.595Z 2 0 0 0
+RegistrationTest 2026-12-18T11:14:32.847Z 1 0 0 0
+FeedLikesPatchTest 2026-12-18T11:14:53.061Z 1 0 0 0
+FeedLoaderTest 2026-12-18T11:14:49.385Z 1 0 0 0
+MyTravelsMockTest 2026-12-18T11:14:21.779Z 6 0 0 0
+PhotoDeletionTest 2026-12-18T11:14:19.891Z 1 0 0 1
+
+Held request cleanup, 2026-12-19, JUnit XML (UTC)
+.\gradlew.bat e2e --tests '*GqlStubsExtensionTest' --tests '*GqlStubsIsolationTest' --tests '*PeopleLoaderTest' --tests '*FeedLoaderTest'
+
+Run 1 (9 passed)
+GqlStubsExtensionTest 2026-12-19T15:19:25.275Z 5 0 0 0
+GqlStubsIsolationTest 2026-12-19T15:19:25.275Z 2 0 0 0
+PeopleLoaderTest 2026-12-19T15:19:32.361Z 1 0 0 0
+FeedLoaderTest 2026-12-19T15:19:25.275Z 1 0 0 0
+
+Run 2 (9 passed)
+GqlStubsExtensionTest 2026-12-19T15:19:48.363Z 5 0 0 0
+GqlStubsIsolationTest 2026-12-19T15:19:48.363Z 2 0 0 0
+PeopleLoaderTest 2026-12-19T15:19:55.480Z 1 0 0 0
+FeedLoaderTest 2026-12-19T15:19:48.363Z 1 0 0 0
+
+Run 3 (9 passed)
+GqlStubsExtensionTest 2026-12-19T15:20:10.767Z 5 0 0 0
+GqlStubsIsolationTest 2026-12-19T15:20:10.767Z 2 0 0 0
+PeopleLoaderTest 2026-12-19T15:20:18.127Z 1 0 0 0
+FeedLoaderTest 2026-12-19T15:20:10.767Z 1 0 0 0

@@ -7,6 +7,7 @@ import com.microsoft.playwright.options.AriaRole;
 import io.qameta.allure.Step;
 import io.student.rangiffler.config.TestConfig;
 import io.student.rangiffler.domain.FriendStatus;
+import io.student.rangiffler.domain.Notification;
 import io.student.rangiffler.ui.component.PeopleTable;
 import io.student.rangiffler.ui.component.Snackbar;
 import java.util.List;
@@ -52,6 +53,11 @@ public final class PeoplePage {
   @Step("Закрыть окно со списком пользователей")
   public void closeWindow() {
     page.close();
+  }
+
+  @Step("Обратиться к таблице активной вкладки")
+  public PeopleTable table() {
+    return table;
   }
 
   @Step("Открыть вкладку друзей")
@@ -199,33 +205,13 @@ public final class PeoplePage {
 
   @Step("Проверить уведомление о результате действия")
   public PeoplePage checkThatNotification(Notification message) {
-    notification.checkThatMessageIsVisible(message.text);
+    notification.checkThatShown(message);
     return this;
   }
 
-  @Override
-  public String toString() {
-    return "PeoplePage{friendsTab=" + friendsTab
-      + ", allPeopleTab=" + allPeopleTab
-      + ", incomeInvitationsTab=" + incomeInvitationsTab
-      + ", outcomeInvitationsTab=" + outcomeInvitationsTab
-      + ", table=" + table
-      + ", notification=" + notification
-      + '}';
-  }
-
-  /** Represents the app's success messages for friendship actions. */
-  public enum Notification {
-    INVITATION_SENT("Invitation sent"),
-    INVITATION_ACCEPTED("Invitation accepted"),
-    INVITATION_DECLINED("Invitation declined"),
-    INVITATION_CANCELLED("Invitation cancelled"),
-    FRIEND_DELETED("Friend deleted");
-
-    private final String text;
-
-    Notification(String text) {
-      this.text = text;
-    }
+  @Step("Проверить уведомление об ошибке отправки заявки с текстом сервера")
+  public PeoplePage checkThatNotification(String text) {
+    notification.checkThatShown(text);
+    return this;
   }
 }

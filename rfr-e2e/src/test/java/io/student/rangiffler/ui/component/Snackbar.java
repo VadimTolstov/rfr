@@ -4,6 +4,7 @@ import com.microsoft.playwright.Locator.GetByTextOptions;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
 import io.qameta.allure.Step;
+import io.student.rangiffler.domain.Notification;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
@@ -16,13 +17,18 @@ public final class Snackbar {
   }
 
   @Step("Проверить уведомление «{message}»")
-  public Snackbar checkThatMessageIsVisible(String message) {
-    assertThat(page.getByRole(AriaRole.ALERT).getByText(message, new GetByTextOptions().setExact(true))).isVisible();
+  public Snackbar checkThatShown(Notification message) {
+    checkMessage(message.text());
     return this;
   }
 
-  @Override
-  public String toString() {
-    return "Snackbar{role=" + AriaRole.ALERT + '}';
+  @Step("Проверить уведомление с текстом сервера: {text}")
+  public Snackbar checkThatShown(String text) {
+    checkMessage(text);
+    return this;
+  }
+
+  private void checkMessage(String text) {
+    assertThat(page.getByRole(AriaRole.ALERT).getByText(text, new GetByTextOptions().setExact(true))).isVisible();
   }
 }

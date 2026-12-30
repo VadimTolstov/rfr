@@ -1,0 +1,41 @@
+JUnit io.student.rangiffler.test.travels.FeedLikesPatchTest 2026-12-18T09:29:13.873Z tests=1 failures=0 errors=0 skipped=0 time=8.084s
+Подмена лайков Парижа сохраняет исходное число лайков Нью-Йорка | 6.422s
+passed | Подменить в ответе GraphQL-операции GetFeed значение $.data.feed.photos.edges[?(@.node.description == 'Париж!')].node.likes.total на 9285
+passed | Проверить счётчик лайков у карточки «Париж!»: 9285
+passed | Проверить счётчик лайков у карточки «Нью-Йорк!»: 1
+
+
+JUnit io.student.rangiffler.test.travels.FeedLikesPatchTest 2026-12-18T09:29:30.844Z tests=1 failures=0 errors=0 skipped=0 time=6.372s
+Подмена лайков Парижа сохраняет исходное число лайков Нью-Йорка | 4.843s
+passed | Подменить в ответе GraphQL-операции GetFeed значение $.data.feed.photos.edges[?(@.node.description == 'Париж!')].node.likes.total на 4150
+passed | Проверить счётчик лайков у карточки «Париж!»: 4150
+passed | Проверить счётчик лайков у карточки «Нью-Йорк!»: 1
+
+
+JUnit io.student.rangiffler.test.travels.FeedLikesPatchTest 2026-12-18T09:29:46.165Z tests=1 failures=0 errors=0 skipped=0 time=6.296s
+Подмена лайков Парижа сохраняет исходное число лайков Нью-Йорка | 4.701s
+passed | Подменить в ответе GraphQL-операции GetFeed значение $.data.feed.photos.edges[?(@.node.description == 'Париж!')].node.likes.total на 9842
+passed | Проверить счётчик лайков у карточки «Париж!»: 9842
+passed | Проверить счётчик лайков у карточки «Нью-Йорк!»: 1
+
+
+JUnit io.student.rangiffler.test.travels.MyTravelsMockTest 2026-12-18T09:30:06.057Z tests=6 failures=0 errors=0 skipped=0 time=13.153s
+Проверка фильтра и его сброс на mock-ленте | 6.345s
+Переход с путешествий с друзей на мои на mock-ленте | 7.676s
+Карточка отображает лайки на mock-ленте | 5.529s
+Отображаются только мои путешествия на mock-ленте | 3.179s
+Отображаются путешествия с друзьями на mock-ленте | 4.211s
+У моей карточки есть кнопка Actions, у карточки друзей нет на mock-ленте | 3.901s
+
+
+JUnit io.student.rangiffler.test.travels.FeedLikesPatchTest 2026-12-18T09:30:41.066Z tests=1 failures=1 errors=0 skipped=0 time=10.993s
+Подмена лайков Парижа сохраняет исходное число лайков Нью-Йорка | 9.51s
+org.opentest4j.MultipleFailuresError: Карточка «Париж!» должна показывать кнопку лайка и счётчик 5788 (2 failures)
+	java.lang.IllegalStateException: No values in GetFeed matched JSON path $.data.feed.photos.edges[?(@.node.description == 'Париж!')].node.likes.missing
+Playwright trace | /graphql | net::ERR_FAILED (abort)
+
+JUnit io.student.rangiffler.test.travels.FeedLikesPatchTest 2026-12-18T09:31:40.456Z tests=1 failures=0 errors=0 skipped=0 time=6.361s
+Подмена лайков Парижа сохраняет исходное число лайков Нью-Йорка | 4.826s
+passed | Подменить в ответе GraphQL-операции GetFeed значение $.data.feed.photos.edges[?(@.node.description == 'Париж!')].node.likes.total на 7464
+passed | Проверить счётчик лайков у карточки «Париж!»: 7464
+passed | Проверить счётчик лайков у карточки «Нью-Йорк!»: 1

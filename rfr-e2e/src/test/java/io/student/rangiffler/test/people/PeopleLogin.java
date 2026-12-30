@@ -1,19 +1,13 @@
-package io.student.rangiffler.ui.flow;
+package io.student.rangiffler.test.people;
 
 import com.microsoft.playwright.Page;
 import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.ui.page.LandingPage;
 import io.student.rangiffler.ui.page.PeoplePage;
 
-/** Opens People through the public sign-in flow. */
-public final class PeopleLogin {
-  private final Page page;
-
-  public PeopleLogin(Page page) {
-    this.page = page;
-  }
-
-  public PeoplePage open(TestUser user) {
+/** Opens People after signing in through the browser. */
+final class PeopleLogin {
+  static PeoplePage open(Page page, TestUser user) {
     return new LandingPage(page)
         .open()
         .activate()

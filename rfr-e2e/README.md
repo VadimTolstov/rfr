@@ -63,6 +63,7 @@ E2E-тесты Rangiffler: JUnit Jupiter 6.1.3, Playwright Java 1.63, Allure 3 �
 |---|---|
 | `config` | `TestConfig` |
 | `jupiter` | интеграция с JUnit: `annotation` (`@UiTest`, `@User`, `@Session`, `@ProbeTarget`), `extension` (`BrowserOptions`, `UserExtension`, `SessionExtension`), `condition` (`ProbeTargetCondition`), `probe` (`UserExtensionTest`, `SessionExtensionTest`) |
+| `network` | `GqlStubs` перехватывает GraphQL-операции в одном браузерном контексте. `hold` удерживает запрос, `shouldReturnBody` возвращает подготовленный ответ, `error` моделирует ошибку, `shouldPatchBody` меняет значения настоящего ответа по JSON Path и отменяет запрос при отсутствии совпадений |
 | `session` | `GuestSession` и `UserSession` для параметров UI-тестов, `fixture` — владельцы дополнительных браузерных контекстов |
 | `data` | `TestUser`, `TearDown` |
 | `data.fixture` | `UserRequest`, `UserFixture`, `SingleUserFixture`, `UserWithRelationsFixture`, `Relation` и `StaticUserFixture` |
@@ -80,6 +81,16 @@ E2E-тесты Rangiffler: JUnit Jupiter 6.1.3, Playwright Java 1.63, Allure 3 �
 `MyTravelsMockTest` проверяет состав ленты по ожидаемым странам, описаниям и фрагментам изображений из `MockPhoto`. Карточки проверяются независимо от порядка.
 
 `ExtendWithPlacesTest` через `EngineTestKit` проверяет, что при регистрации на уровне класса `beforeAll` и `afterAll` оборачивают оба теста ровно один раз. Примеры локальной регистрации используют отдельный резолвер параметров без callbacks уровня класса.
+
+## Изоляция стабов в ДЗ 07
+
+[Задание 07, раздел Б1](https://github.com/qa-guru/rfr-lessons/blob/master/docs/lessons/07/homework/README.md)
+
+> Подмените `GetFriends` и покажите, что стабы основного контекста и сессии не мешают друг другу.
+
+В `GqlStubsIsolationTest` сохранены оба сценария для `GetFriends` на вкладке Friends. По [замечанию к PR № 10](https://github.com/VadimTolstov/rfr/pull/10#discussion_r5096787515) добавлены те же два направления для `GetPeople` на вкладке All People.
+
+В каждом сценарии один контекст видит только пользователя из JSON. Второй получает настоящий ответ. Для `GetFriends` это единственный друг из фикстуры, для `GetPeople` — результат поиска по уникальному имени второго участника теста. Поиск исключает зависимость от порядка пользователей и состава первой страницы.
 
 ## Агент
 

@@ -37,8 +37,10 @@ public final class PeopleTable {
         if (usernames.isEmpty()) {
             return checkThatEmpty();
         }
-        Stream<Executable> checks = usernames.stream()
-            .map(username -> () -> assertThat(matchingRows(username)).isVisible());
+        Stream<Executable> checks = usernames.stream().flatMap(username -> Stream.<Executable>of(
+            () -> assertThat(matchingRows(username)).hasCount(1),
+            () -> assertThat(matchingRows(username)).isVisible()
+        ));
         assertAll("Состав таблицы пользователей не соответствует списку " + usernames,
             Stream.concat(Stream.of(() -> assertThat(rows()).hasCount(usernames.size())), checks)
         );
@@ -86,9 +88,7 @@ public final class PeopleTable {
 
     @Step("Проверить статус {status} в строке пользователя: {username}")
     public PeopleTable checkThatFriendStatus(String username, FriendStatus status) {
-        assertAll("Строка пользователя " + username + " не соответствует статусу " + status,
-            row(username).statusChecks(status)
-        );
+        row(username).checkThatStatus(status);
         return this;
     }
 
@@ -148,17 +148,10 @@ public final class PeopleTable {
         return checkThatFriendStatus(username, FriendStatus.INVITATION_SENT);
     }
 
-    @Override
-    public String toString() {
-        return "PeopleTable{panel=" + panel
-            + ", searchField=" + SEARCH_PEOPLE
-            + ", searchButton=" + SEARCH
-            + '}';
-    }
-
     private PeopleTable checkSingleRow(String username, FriendStatus status) {
         assertAll("Таблица не показывает единственную строку пользователя " + username + " со статусом " + status,
-            Stream.concat(Stream.of(() -> assertThat(rows()).hasCount(1)), row(username).statusChecks(status))
+            () -> assertThat(rows()).hasCount(1),
+            () -> row(username).checkThatStatus(status)
         );
         return this;
     }

@@ -71,13 +71,4 @@ public final class MainPage {
         mapLink.click();
         return new MyTravelsPage(page);
     }
-
-  @Override
-  public String toString() {
-    return "MainPage{travelsMap=" + travelsMap
-      + ", profileLink=" + profileLink
-      + ", peopleLink=" + peopleLink
-      + ", mapLink=" + mapLink
-      + '}';
-  }
 }

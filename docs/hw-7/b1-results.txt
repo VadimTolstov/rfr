@@ -1,0 +1,68 @@
+Демонстрация с Playwright slowMo = 2000 мс
+JUnit 2026-12-16T08:50:21.714Z tests=2 failures=0 errors=0 skipped=0 time=163.486s
+Стаб GetFriends основного контекста не меняет список друзей в дополнительной сессии | 35.348s
+Стаб GetFriends дополнительной сессии не меняет список друзей в основном контексте | 35.127s
+Allure io.student.rangiffler.test.people.GqlStubsIsolationTest.mainStubStaysInMainContext | passed
+passed | Ответить на GraphQL-операцию GetFriends телом из gql/get-friends-with-stub-friend.json
+passed | Проверить пользователей в таблице: [gql_stub_friend]
+passed | Проверить пользователей в таблице: [rfr_3ea9407a]
+Allure io.student.rangiffler.test.people.GqlStubsIsolationTest.sessionStubStaysInSession | passed
+passed | Ответить на GraphQL-операцию GetFriends телом из gql/get-friends-with-stub-friend.json
+passed | Проверить пользователей в таблице: [gql_stub_friend]
+passed | Проверить пользователей в таблице: [rfr_ce59637e]
+
+Прогон 1
+JUnit 2026-12-16T08:53:56.649Z tests=2 failures=0 errors=0 skipped=0 time=10.144s
+Стаб GetFriends дополнительной сессии не меняет список друзей в основном контексте | 8.445s
+Стаб GetFriends основного контекста не меняет список друзей в дополнительной сессии | 8.633s
+Allure io.student.rangiffler.test.people.GqlStubsIsolationTest.mainStubStaysInMainContext | passed
+passed | Ответить на GraphQL-операцию GetFriends телом из gql/get-friends-with-stub-friend.json
+passed | Проверить пользователей в таблице: [gql_stub_friend]
+passed | Проверить пользователей в таблице: [rfr_cd211b2d]
+Allure io.student.rangiffler.test.people.GqlStubsIsolationTest.sessionStubStaysInSession | passed
+passed | Ответить на GraphQL-операцию GetFriends телом из gql/get-friends-with-stub-friend.json
+passed | Проверить пользователей в таблице: [gql_stub_friend]
+passed | Проверить пользователей в таблице: [rfr_6af74c3f]
+
+Прогон 2
+JUnit 2026-12-16T08:54:16.654Z tests=2 failures=0 errors=0 skipped=0 time=9.487s
+Стаб GetFriends основного контекста не меняет список друзей в дополнительной сессии | 7.97s
+Стаб GetFriends дополнительной сессии не меняет список друзей в основном контексте | 7.805s
+Allure io.student.rangiffler.test.people.GqlStubsIsolationTest.mainStubStaysInMainContext | passed
+passed | Ответить на GraphQL-операцию GetFriends телом из gql/get-friends-with-stub-friend.json
+passed | Проверить пользователей в таблице: [gql_stub_friend]
+passed | Проверить пользователей в таблице: [rfr_ebb0b46f]
+Allure io.student.rangiffler.test.people.GqlStubsIsolationTest.sessionStubStaysInSession | passed
+passed | Ответить на GraphQL-операцию GetFriends телом из gql/get-friends-with-stub-friend.json
+passed | Проверить пользователей в таблице: [gql_stub_friend]
+passed | Проверить пользователей в таблице: [rfr_5a745766]
+
+Прогон 3
+JUnit 2026-12-16T08:54:35.665Z tests=2 failures=0 errors=0 skipped=0 time=9.534s
+Стаб GetFriends основного контекста не меняет список друзей в дополнительной сессии | 8.018s
+Стаб GetFriends дополнительной сессии не меняет список друзей в основном контексте | 7.823s
+Allure io.student.rangiffler.test.people.GqlStubsIsolationTest.mainStubStaysInMainContext | passed
+passed | Ответить на GraphQL-операцию GetFriends телом из gql/get-friends-with-stub-friend.json
+passed | Проверить пользователей в таблице: [gql_stub_friend]
+passed | Проверить пользователей в таблице: [rfr_d2caa971]
+Allure io.student.rangiffler.test.people.GqlStubsIsolationTest.sessionStubStaysInSession | passed
+passed | Ответить на GraphQL-операцию GetFriends телом из gql/get-friends-with-stub-friend.json
+passed | Проверить пользователей в таблице: [gql_stub_friend]
+passed | Проверить пользователей в таблице: [rfr_6dbcc5ae]
+
+JUnit io.student.rangiffler.jupiter.probe.GqlStubsExtensionTest 2026-12-16T08:54:54.085Z tests=4 failures=0 errors=0 skipped=0 time=6.522s
+Стабы основного и дополнительного контекстов закрываются без ошибок | 2.792s
+Стабы доступны только в той гостевой сессии, где включён useStubs | 1.848s
+При дублировании GqlStubs сообщение подсказывает, как включить стабы сессии | 0.006s
+JUnit отклоняет два параметра GqlStubs основного контекста | 0.004s
+Test void io.student.rangiffler.jupiter.probe.DuplicateStubsTarget.rejectsStubs(io.student.rangiffler.network.GqlStubs,io.student.rangiffler.network.GqlStubs) allows only one GqlStubs parameter for the main browser context, use @Session(useStubs = true) for additional contexts
+JUnit io.student.rangiffler.jupiter.probe.SessionExtensionTest 2026-12-16T08:54:54.085Z tests=9 failures=0 errors=0 skipped=0 time=9.778s
+Контекст и пользователь освобождаются после ошибки в теле теста | 4.844s
+JUnit передаёт авторизованную сессию и удаляет её пользователя после теста | 4.942s
+JUnit удаляет пользователя после отклонения гостевой сессии с @User | 0.519s
+JUnit отклоняет два параметра Page основного контекста | 0.004s
+Гость получает отдельный контекст с настроенным test-id и открытой публичной страницей | 1.244s
+JUnit подготавливает отдельного пользователя для каждого аннотированного параметра | 3.078s
+[2] class io.student.rangiffler.jupiter.probe.UnsupportedSessionTypeTarget | 0.559s
+[1] class io.student.rangiffler.jupiter.probe.MissingSessionUserTarget | 0.531s
+Подключённое к классу расширение пропускает тест без параметра сессии | 0.508s

@@ -8,6 +8,10 @@ public final class AwaitedGqlOperation {
     private final String operation;
     private final Runnable action;
 
+    public AwaitedGqlOperation(Page page, GqlOperationName operation, Runnable action) {
+        this(page, operation.toString(), action);
+    }
+
     public AwaitedGqlOperation(Page page, String operation, Runnable action) {
         this.page = page;
         this.operation = operation;
