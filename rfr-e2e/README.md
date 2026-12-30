@@ -102,6 +102,14 @@ E2E-тесты Rangiffler: JUnit Jupiter 6.1.3, Playwright Java 1.63, Allure 3 �
 
 `MyTravelsMockTest` проверяет ARIA-снимки карточек. Для Friends, Income и Outcome при ширине от 900 пикселей проверяется строка таблицы `row`, при меньшей ширине — карточка `listitem`. В обоих случаях проверяются данные пользователя и действия для его статуса.
 
+### Что проверяет MyTravelsVisualTest
+
+В обеих темах `feedMatchesBaseline` сравнивает содержимое ленты. Только на время снимка ленты Playwright скрывает шапку и кнопку `Add photo`. Этот снимок не показывает, перекрывают ли они карточки.
+
+Отдельный тест `photoActionsOpenInFeedLayout` оставляет стили приложения без изменений. Для каждой из четырёх собственных фотографий он прокручивает ленту к центру карточки, проверяет, что вся карточка находится в границах экрана, нажимает `Photo actions` и проверяет появление пункта `Delete`. Так тест обнаружит перекрытие, которое мешает открыть меню. Частичное перекрытие других участков карточки эта проверка не исключает.
+
+Для проверки мобильной компоновки на Windows выполните `.\gradlew.bat --system-prop=rfr.screenWidth=390 --system-prop=rfr.screenHeight=844 :rfr-e2e:e2e --tests '*MyTravelsVisualTest*'`.
+
 ## Изоляция стабов в ДЗ 07
 
 [Задание 07, раздел Б1](https://github.com/qa-guru/rfr-lessons/blob/master/docs/lessons/07/homework/README.md)
