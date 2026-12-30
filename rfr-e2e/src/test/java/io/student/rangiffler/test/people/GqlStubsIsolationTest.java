@@ -15,10 +15,49 @@ import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** Verifies that GetFriends stubs affect only the browser context that registered them. */
+/** Verifies that GetFriends and GetPeople stubs affect only the context that registered them. */
 @UiTest
 public final class GqlStubsIsolationTest {
   private static final String STUB_FRIEND = "gql_stub_friend";
+  private static final String STUB_USER = "gql_stub_user";
+
+  @Test
+  @DisplayName("Стаб GetPeople основного контекста не меняет результаты поиска в дополнительной сессии")
+  void mainPeopleStubStaysInMainContext(
+      Page page, GqlStubs stubs, @User TestUser alice,
+      @Session(useStubs = true) @User UserSession bob
+  ) {
+    stubs.shouldReturnBody(GqlFixture.PEOPLE_WITH_STUB_USER);
+    PeopleLogin.open(page, alice)
+        .clickAllPeopleTab()
+        .table()
+        .checkThatPeople(List.of(STUB_USER));
+    HeldOperation request = bob.stubs().orElseThrow().hold(GqlOperationName.GET_PEOPLE);
+    PeoplePage people = bob.mainPage().clickPeople().activate().clickAllPeopleTab();
+    request.await(page);
+    request.release();
+    people.searchPeople(alice.username())
+        .table()
+        .checkThatPeople(List.of(alice.username()));
+  }
+
+  @Test
+  @DisplayName("Стаб GetPeople дополнительной сессии не меняет результаты поиска в основном контексте")
+  void sessionPeopleStubStaysInSession(
+      Page page, @User TestUser alice, @Session(useStubs = true) @User UserSession bob
+  ) {
+    bob.stubs().orElseThrow().shouldReturnBody(GqlFixture.PEOPLE_WITH_STUB_USER);
+    bob.mainPage()
+        .clickPeople()
+        .clickAllPeopleTab()
+        .table()
+        .checkThatPeople(List.of(STUB_USER));
+    PeopleLogin.open(page, alice)
+        .clickAllPeopleTab()
+        .searchPeople(bob.user().username())
+        .table()
+        .checkThatPeople(List.of(bob.user().username()));
+  }
 
   @Test
   @DisplayName("Стаб GetFriends основного контекста не меняет список друзей в дополнительной сессии")
