@@ -30,7 +30,7 @@ public final class PhotoDeletionTest {
             .checkThatPhotoWasDeleted();
         new AwaitedGqlOperation(page, GqlOperationName.GET_FEED, travels::reload).await();
         travels.checkThatCards(remaining)
-            .card(MockPhoto.PARIS.description())
+            .card(MockPhoto.AMSTERDAM.description())
             .checkThatAbsent();
         travels.checkThatCardCount(remaining.size());
     }
