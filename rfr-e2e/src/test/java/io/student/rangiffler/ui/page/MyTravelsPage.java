@@ -180,13 +180,22 @@ public final class MyTravelsPage {
         return this;
     }
 
+    @Step("Проверить, что в меню действий с фото виден пункт Delete")
+    public MyTravelsPage checkThatPhotoMenuOpened() {
+        PlaywrightAssertions.assertThat(deleteItem()).isVisible();
+        return this;
+    }
+
     @Step("Удалить фото из карточки «{description}»")
     public MyTravelsPage deletePhoto(String description) {
         card(description).openOwnerMenu();
-        page.getByRole(AriaRole.MENU)
-            .getByRole(AriaRole.MENUITEM, new Locator.GetByRoleOptions().setName("Delete").setExact(true))
-            .click();
+        deleteItem().click();
         return this;
+    }
+
+    private Locator deleteItem() {
+        return page.getByRole(AriaRole.MENU)
+            .getByRole(AriaRole.MENUITEM, new Locator.GetByRoleOptions().setName("Delete").setExact(true));
     }
 
     @Step("Проверить уведомление об удалении фото")
@@ -209,7 +218,7 @@ public final class MyTravelsPage {
         return new PhotoCard(card, description);
     }
 
-    @Step("Проверить скриншот ленты по эталону {name}")
+    @Step("Сравнить содержимое ленты без шапки и кнопки Add photo с эталоном {name}")
     public MyTravelsPage checkThatCardsScreenshot(String name) {
       PlaywrightAssertions.assertThat(feed).hasAttribute("aria-busy", "false");
       feed.getByRole(AriaRole.IMG).all().forEach(image -> PlaywrightAssertions.assertThat(image).hasJSProperty("complete", true));
