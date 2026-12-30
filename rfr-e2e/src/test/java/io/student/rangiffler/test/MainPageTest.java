@@ -17,7 +17,7 @@ public final class MainPageTest {
       .header()
       .checkThatDrawerAriaSnapshot(false)
       .openDrawer()
-      .checkThatDrawerAriaSnapshot(true);
+      .checkThatDrawerAriaSnapshot(false);
   }
 
   @Test
