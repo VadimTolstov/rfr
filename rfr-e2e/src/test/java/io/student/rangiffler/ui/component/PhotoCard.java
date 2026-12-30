@@ -26,6 +26,12 @@ public final class PhotoCard {
         this.description = description;
     }
 
+    @Step("Проверить отсутствие карточки «{this.description}» в ленте")
+    public PhotoCard checkThatAbsent() {
+        PlaywrightAssertions.assertThat(card).hasCount(0);
+        return this;
+    }
+
     @Step("Прокрутить ленту до карточки «{this.description}»")
     public PhotoCard scrollIntoView() {
         card.evaluate("element => element.scrollIntoView({block: 'center', behavior: 'instant'})");
