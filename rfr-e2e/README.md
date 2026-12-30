@@ -65,7 +65,7 @@ E2E-тесты Rangiffler: JUnit Jupiter 6.1.3, Playwright Java 1.63, Allure 3 �
 | Пакет | Что лежит |
 |---|---|
 | `config` | `TestConfig` |
-| `jupiter` | интеграция с JUnit: `annotation` (`@UiTest`, `@User`, `@Session`, `@ProbeTarget`), `extension` (`BrowserOptions`, `UserExtension`, `SessionExtension`), `condition` (`ProbeTargetCondition`), `probe` (`UserExtensionTest`, `SessionExtensionTest`) |
+| `jupiter` | интеграция с JUnit: `annotation` (`@UiTest`, `@User`, `@Session`, `@Theme`, `@ProbeTarget`), `extension` (`BrowserOptions`, `UserExtension`, `SessionExtension`, `ThemeExtension`), `condition` (`ProbeTargetCondition`), `probe` (`UserExtensionTest`, `SessionExtensionTest`, `ThemeExtensionTest`) |
 | `visual` | `BaselineStore` хранит эталоны, `ScreenshotAssertions` сравнивает PNG через `image-comparison`, `ScreenshotDiff` содержит изображения для отчёта |
 | `network` | `GqlStubs` перехватывает GraphQL-операции в одном браузерном контексте. `hold` удерживает запрос, `shouldReturnBody` возвращает подготовленный ответ, `error` моделирует ошибку, `shouldPatchBody` меняет значения настоящего ответа по JSON Path и отменяет запрос при отсутствии совпадений |
 | `session` | `GuestSession` и `UserSession` для параметров UI-тестов, `fixture` — владельцы дополнительных браузерных контекстов |
@@ -86,7 +86,11 @@ E2E-тесты Rangiffler: JUnit Jupiter 6.1.3, Playwright Java 1.63, Allure 3 �
 
 `ExtendWithPlacesTest` через `EngineTestKit` проверяет, что при регистрации на уровне класса `beforeAll` и `afterAll` оборачивают оба теста ровно один раз. Примеры локальной регистрации используют отдельный резолвер параметров без callbacks уровня класса.
 
+Семь проб `ThemeExtensionTest` проверяют выбор `@Theme` для метода, класса и вложенного класса, режим по умолчанию, дополнительные страницы и сессии. Для запуска используйте `./gradlew :rfr-e2e:e2e --tests '*ThemeExtensionTest'`.
+
 ## Скриншоты и ARIA
+
+Для Windows и Chromium есть эталоны при 1920×1080 и 390×844. В обоих режимах `MyTravelsVisualTest` проверяет карточку и ленту, `PeopleVisualTest` — друзей, `ProfileVisualTest` — форму профиля. Имена оканчиваются на `-light` или `-dark`. Фильтр `--tests '*VisualTest*'` включает вложенные классы обеих тем.
 
 `MyTravelsVisualTest` сравнивает карточку Парижа и ленту своих фото с файлами `<rfr.screenshotDir>/<ОС>/<браузер>/<ширина>x<высота>/<имя>.png`. Относительный путь считается от каталога модуля. Поддерживаются `macos`, `windows` и `linux`. В комплекте урока есть эталоны только для macOS и Chromium при 1920×1080. Размеры каталога берутся из `rfr.screenWidth` и `rfr.screenHeight`. Снимки при 390×844 записываются в отдельный каталог `390x844`.
 
@@ -97,6 +101,14 @@ E2E-тесты Rangiffler: JUnit Jupiter 6.1.3, Playwright Java 1.63, Allure 3 �
 Для явной записи эталонов используйте `./gradlew :rfr-e2e:e2e --tests "*MyTravelsVisualTest" -Drfr.updateScreenshots=true`. Отсутствующие и отличающиеся файлы записываются, а тест завершается со статусом пропуска через `BaselineWrittenException`. Совпавший файл остаётся без изменений. Проверьте записанные изображения и повторите запуск без флага.
 
 `MyTravelsMockTest` проверяет ARIA-снимки карточек. Для Friends, Income и Outcome при ширине от 900 пикселей проверяется строка таблицы `row`, при меньшей ширине — карточка `listitem`. В обоих случаях проверяются данные пользователя и действия для его статуса.
+
+### Что проверяет MyTravelsVisualTest
+
+В обеих темах `feedMatchesBaseline` сравнивает содержимое ленты. Только на время снимка ленты Playwright скрывает шапку и кнопку `Add photo`. Этот снимок не показывает, перекрывают ли они карточки.
+
+Отдельный тест `photoActionsOpenInFeedLayout` оставляет стили приложения без изменений. Для каждой из четырёх собственных фотографий он прокручивает ленту к центру карточки, проверяет, что вся карточка находится в границах экрана, нажимает `Photo actions` и проверяет появление пункта `Delete`. Так тест обнаружит перекрытие, которое мешает открыть меню. Частичное перекрытие других участков карточки эта проверка не исключает.
+
+Для проверки мобильной компоновки на Windows выполните `.\gradlew.bat --system-prop=rfr.screenWidth=390 --system-prop=rfr.screenHeight=844 :rfr-e2e:e2e --tests '*MyTravelsVisualTest*'`.
 
 ## Изоляция стабов в ДЗ 07
 

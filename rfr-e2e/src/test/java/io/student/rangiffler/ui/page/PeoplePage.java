@@ -8,17 +8,20 @@ import io.qameta.allure.Step;
 import io.student.rangiffler.config.TestConfig;
 import io.student.rangiffler.domain.FriendStatus;
 import io.student.rangiffler.domain.Notification;
+import io.student.rangiffler.domain.PeopleTab;
 import io.student.rangiffler.ui.component.PeopleTable;
 import io.student.rangiffler.ui.component.Snackbar;
 import java.util.List;
 
+import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static io.student.rangiffler.domain.PeopleTab.ALL_PEOPLE;
+import static io.student.rangiffler.domain.PeopleTab.FRIENDS;
+import static io.student.rangiffler.domain.PeopleTab.INCOME_INVITATIONS;
+import static io.student.rangiffler.domain.PeopleTab.OUTCOME_INVITATIONS;
+import static org.junit.jupiter.api.Assertions.assertAll;
+
 public final class PeoplePage {
   public static final String URL = TestConfig.frontUrl() + "/people";
-
-  private static final String FRIENDS = "Friends";
-  private static final String ALL_PEOPLE = "All People";
-  private static final String INCOME_INVITATIONS = "Income invitations";
-  private static final String OUTCOME_INVITATIONS = "Outcome invitations";
 
   private final Page page;
   private final Locator friendsTab;
@@ -30,12 +33,35 @@ public final class PeoplePage {
 
   public PeoplePage(Page page) {
     this.page = page;
-    friendsTab = page.getByRole(AriaRole.TAB, new GetByRoleOptions().setName(FRIENDS).setExact(true));
-    allPeopleTab = page.getByRole(AriaRole.TAB, new GetByRoleOptions().setName(ALL_PEOPLE).setExact(true));
-    incomeInvitationsTab = page.getByRole(AriaRole.TAB, new GetByRoleOptions().setName(INCOME_INVITATIONS).setExact(true));
-    outcomeInvitationsTab = page.getByRole(AriaRole.TAB, new GetByRoleOptions().setName(OUTCOME_INVITATIONS).setExact(true));
+    friendsTab = tab(FRIENDS);
+    allPeopleTab = tab(ALL_PEOPLE);
+    incomeInvitationsTab = tab(INCOME_INVITATIONS);
+    outcomeInvitationsTab = tab(OUTCOME_INVITATIONS);
     table = new PeopleTable(page);
     notification = new Snackbar(page);
+  }
+
+  private Locator tab(PeopleTab tab) {
+    return page.getByRole(AriaRole.TAB, new GetByRoleOptions().setName(tab.toString()).setExact(true));
+  }
+
+  @Step("Проверить ARIA-снимок вкладок People и имя панели «{selected}»")
+  public PeoplePage checkThatTabsAriaSnapshot(PeopleTab selected) {
+    assertAll("Вкладки People и открытая панель не соответствуют выбору «" + selected + "»",
+      () -> assertThat(page.getByRole(AriaRole.TABLIST)).matchesAriaSnapshot("""
+        - tablist "People tabs":
+          - /children: deep-equal
+          - tab "%s" [selected=%b]
+          - tab "%s" [selected=%b]
+          - tab "%s" [selected=%b]
+          - tab "%s" [selected=%b]
+        """.formatted(
+          FRIENDS, selected == FRIENDS, ALL_PEOPLE, selected == ALL_PEOPLE,
+          OUTCOME_INVITATIONS, selected == OUTCOME_INVITATIONS, INCOME_INVITATIONS, selected == INCOME_INVITATIONS
+        )),
+      () -> assertThat(page.getByRole(AriaRole.TABPANEL)).hasAccessibleName(selected.toString())
+    );
+    return this;
   }
 
   @Step("Переключиться на окно со списком пользователей")
@@ -86,7 +112,7 @@ public final class PeoplePage {
 
   @Step("Проверить пустое состояние вкладки друзей")
   public PeoplePage checkThatFriendsAreEmpty() {
-    table.checkThatEmpty(FRIENDS);
+    table.checkThatEmpty(FRIENDS.toString());
     return this;
   }
 
@@ -110,7 +136,7 @@ public final class PeoplePage {
 
   @Step("Проверить пустое состояние вкладки входящих заявок")
   public PeoplePage checkThatIncomeInvitationsAreEmpty() {
-    table.checkThatEmpty(INCOME_INVITATIONS);
+    table.checkThatEmpty(INCOME_INVITATIONS.toString());
     return this;
   }
 
@@ -128,7 +154,7 @@ public final class PeoplePage {
 
   @Step("Проверить пустое состояние вкладки исходящих заявок")
   public PeoplePage checkThatOutcomeInvitationsAreEmpty() {
-    table.checkThatEmpty(OUTCOME_INVITATIONS);
+    table.checkThatEmpty(OUTCOME_INVITATIONS.toString());
     return this;
   }
 

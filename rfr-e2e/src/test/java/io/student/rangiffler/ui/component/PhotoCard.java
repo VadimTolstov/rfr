@@ -1,6 +1,7 @@
 package io.student.rangiffler.ui.component;
 
 import com.microsoft.playwright.Locator;
+import com.microsoft.playwright.assertions.LocatorAssertions.IsInViewportOptions;
 import com.microsoft.playwright.assertions.PlaywrightAssertions;
 import com.microsoft.playwright.options.AriaRole;
 import com.microsoft.playwright.options.ScreenshotAnimations;
@@ -23,6 +24,18 @@ public final class PhotoCard {
     public PhotoCard(Locator card, String description) {
         this.card = card;
         this.description = description;
+    }
+
+    @Step("Прокрутить ленту до карточки «{this.description}»")
+    public PhotoCard scrollIntoView() {
+        card.evaluate("element => element.scrollIntoView({block: 'center', behavior: 'instant'})");
+        return this;
+    }
+
+    @Step("Проверить, что карточка «{this.description}» целиком помещается в области просмотра")
+    public PhotoCard checkThatFitsViewport() {
+        PlaywrightAssertions.assertThat(card).isInViewport(new IsInViewportOptions().setRatio(1));
+        return this;
     }
 
     @Step("Открыть меню действий карточки «{this.description}»")

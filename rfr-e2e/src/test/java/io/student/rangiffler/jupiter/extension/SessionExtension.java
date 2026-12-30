@@ -100,6 +100,7 @@ public final class SessionExtension implements BeforeTestExecutionCallback, Afte
     store.put(index, fixture);
     // Store closes resources in reverse order, so routes are removed while the context is open.
     stubs.ifPresent(value -> store.put("stubs-" + index, value));
+    ThemeExtension.mode(context).ifPresent(mode -> mode.apply(session));
     BrowserTimeoutExtension.apply(session);
     Tracing tracing = session.tracing();
     BrowserTraceExtension.start(tracing);

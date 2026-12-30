@@ -6,16 +6,21 @@ import com.microsoft.playwright.Page.GetByLabelOptions;
 import com.microsoft.playwright.Page.GetByRoleOptions;
 import com.microsoft.playwright.assertions.PlaywrightAssertions;
 import com.microsoft.playwright.options.AriaRole;
+import com.microsoft.playwright.options.ScreenshotAnimations;
+import com.microsoft.playwright.options.ScreenshotCaret;
 import io.qameta.allure.Step;
 import io.student.rangiffler.config.TestConfig;
 import io.student.rangiffler.domain.Notification;
 import io.student.rangiffler.domain.ProfileLabel;
 import io.student.rangiffler.ui.component.Snackbar;
+import io.student.rangiffler.visual.BaselineStore;
+import io.student.rangiffler.visual.ScreenshotAssertions;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Base64;
 
+/** Represents the current user's profile and its editable fields. */
 public final class ProfilePage {
   public static final String URL = TestConfig.frontUrl() + "/profile";
 
@@ -93,6 +98,27 @@ public final class ProfilePage {
   @Step("Перезагрузить страницу профиля")
   public ProfilePage reload() {
     page.reload();
+    return this;
+  }
+
+  @Step("Проверить логин профиля {username}")
+  public ProfilePage checkThatUsername(String username) {
+    PlaywrightAssertions.assertThat(page.getByRole(AriaRole.TEXTBOX,
+      new GetByRoleOptions().setName("Username").setExact(true)
+    )).hasValue(username);
+    return this;
+  }
+
+  @Step("Проверить скриншот профиля по эталону {name}")
+  public ProfilePage checkThatScreenshot(String name) {
+    // The main landmark is only 100px high and the form extends beyond its bounds.
+    Locator form = page.getByRole(AriaRole.MAIN).locator("form");
+    PlaywrightAssertions.assertThat(locationSelect.getByRole(AriaRole.IMG)).hasJSProperty("complete", true);
+    Locator.ScreenshotOptions options = new Locator.ScreenshotOptions()
+      .setAnimations(ScreenshotAnimations.DISABLED)
+      .setCaret(ScreenshotCaret.HIDE)
+      .setStyle("header { visibility: hidden !important; }");
+    new ScreenshotAssertions(BaselineStore.current()).assertMatches(name, form.screenshot(options));
     return this;
   }
 

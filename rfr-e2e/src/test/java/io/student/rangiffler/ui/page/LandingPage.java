@@ -5,6 +5,7 @@ import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
 import io.qameta.allure.Step;
 import io.student.rangiffler.config.TestConfig;
+import java.util.Map;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertAll;
 
@@ -52,6 +53,15 @@ public final class LandingPage {
         .isVisible()
     );
     return this;
+  }
+
+  @Step("Прочитать тему и цвет фона публичной страницы")
+  public Map<String, String> theme() {
+    loginButton().waitFor();
+    return Map.of(
+      "theme", page.evaluate("document.documentElement.className").toString(),
+      "background", page.evaluate("getComputedStyle(document.body).backgroundColor").toString()
+    );
   }
 
   private Locator loginButton() {

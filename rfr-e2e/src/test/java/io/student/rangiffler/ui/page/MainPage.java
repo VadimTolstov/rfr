@@ -49,6 +49,11 @@ public final class MainPage {
     return this;
   }
 
+  @Step("Обратиться к шапке страницы")
+  public HeaderComponent header() {
+    return new HeaderComponent(page);
+  }
+
   @Step("Выйти из аккаунта")
   public LandingPage clickLogout() {
     return new HeaderComponent(page).clickLogout();
