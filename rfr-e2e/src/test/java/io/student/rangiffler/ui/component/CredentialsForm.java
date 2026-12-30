@@ -18,7 +18,7 @@ public final class CredentialsForm {
   }
 
   @Step("Заполнить форму входа для {username}")
-  public CredentialsForm fillLoginCredentials(String username, @Param(mode = Parameter.Mode.MASKED) String password) {
+  public CredentialsForm fillLoginCredentials(String username, String password) {
     usernameInput.fill(username);
     passwordInput.fill(password);
     return this;
