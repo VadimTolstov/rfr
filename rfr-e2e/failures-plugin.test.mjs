@@ -24,6 +24,8 @@ test("Allure groups failures and links to the current result, fixtures, retries 
   await result("feed", "feed", "failed", "Mismatch D:\\work space\\suite\\shots\\feed.png", mismatch);
   await result("card", "card", "failed", "Mismatch /suite/shots/feed.png", mismatch);
   await result("login", "login", "broken", "Playwright\nmessage='Connection refused", "net::ERR_CONNECTION_REFUSED");
+  await result("mysql", "mysql", "broken", "Database offline", "BadSqlGrammarException: CommunicationsException");
+  await result("friend", "friend", "broken", "Invalid column", "SQLSyntaxErrorException");
   await result("ok", "profile", "passed", "", "");
   await write("setup-container.json", {
     uuid: "setup", children: ["login"], befores: [{ name: "Prepare", status: "broken" }],
@@ -36,9 +38,11 @@ test("Allure groups failures and links to the current result, fixtures, retries 
   await report.readDirectory(results);
   await report.done();
   const markdown = await readFile(join(output, "failures.md"), "utf8");
-  assert.match(markdown, /^# Падения: 3 из 4$/m);
+  assert.match(markdown, /^# Падения: 5 из 6$/m);
   assert.match(markdown, /## visual — 2\n\n### Mismatch …\/shots\/feed\.png — 2/);
-  assert.match(markdown, /## stand — 1\n\n### Connection refused — 1/);
+  assert.match(markdown, /## stand — 2/);
+  assert.match(markdown, /### Connection refused — 1/);
+  assert.match(markdown, /## data — 1\n\n### Invalid column — 1/);
   assert.match(markdown, /результат: \[feed-result.json\]\(\.\.\/results\/feed-result.json\)/);
   assert.match(markdown, /ретрай broken: \[previous-result.json\]\(\.\.\/results\/previous-result.json\)/);
   assert.match(markdown, /фикстуры: \[setup-container.json\]\(\.\.\/results\/setup-container.json\) — «Prepare» broken/);
