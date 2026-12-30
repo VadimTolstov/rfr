@@ -1,6 +1,8 @@
 package io.student.rangiffler.jupiter.extension;
 
+import io.qameta.allure.junitplatform.AllureJunitPlatform;
 import io.student.rangiffler.data.TestUser;
+import io.student.rangiffler.data.fixture.AllureUserFixture;
 import io.student.rangiffler.data.fixture.UserFixture;
 import io.student.rangiffler.data.fixture.UserRequest;
 import io.student.rangiffler.jupiter.annotation.User;
@@ -52,7 +54,10 @@ public final class UserExtension implements BeforeEachCallback, ParameterResolve
         ExtensionContext.Store store = context.getStore(NAMESPACE);
         String key = storeKey(context, index);
         if (store.get(key) == null) {
-            UserFixture fixture = new UserRequest(annotation).fixture();
+            UserFixture fixture = new AllureUserFixture(
+                new UserRequest(annotation).fixture(),
+                AllureJunitPlatform.scopeKey(context.getUniqueId())
+            );
             store.put(key, fixture);
             fixture.create();
         }

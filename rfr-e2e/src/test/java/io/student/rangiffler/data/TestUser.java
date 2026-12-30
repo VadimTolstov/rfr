@@ -18,4 +18,10 @@ public record TestUser(String username, String password, List<TestUser> friends,
   public static TestUser unique() {
     return new TestUser(RandomDataUtils.randomUsername(), RandomDataUtils.randomPassword(), List.of(), List.of(), List.of());
   }
+
+  @Override
+  public String toString() {
+    return "TestUser[username=" + username + ", friends=" + friends
+        + ", incomeInvitations=" + incomeInvitations + ", outcomeInvitations=" + outcomeInvitations + "]";
+  }
 }

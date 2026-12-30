@@ -8,11 +8,13 @@ import io.student.rangiffler.jupiter.extension.DatabasePoolsExtension;
 import io.student.rangiffler.jupiter.extension.UserExtension;
 import java.net.URL;
 import java.net.URLClassLoader;
+import java.sql.SQLException;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
+import javax.sql.DataSource;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.BeforeAllCallback;
@@ -24,7 +26,6 @@ import org.junit.platform.testkit.engine.EngineTestKit;
 import org.junit.platform.testkit.engine.Events;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -159,8 +160,15 @@ final class DatabasePoolsExtensionTest {
     }
 
     private static Pools pools() {
-        return new Pools(assertInstanceOf(HikariDataSource.class, Databases.AUTH.dataSource()),
-                assertInstanceOf(HikariDataSource.class, Databases.API.dataSource()));
+        return new Pools(pool(Databases.AUTH.dataSource()), pool(Databases.API.dataSource()));
+    }
+
+    private static HikariDataSource pool(DataSource source) {
+        try {
+            return source.unwrap(HikariDataSource.class);
+        } catch (SQLException failure) {
+            throw new AssertionError("Cannot unwrap the Hikari pool from the JDBC data source", failure);
+        }
     }
 
     private static void assertFailure(Events failures, String message) {
@@ -183,8 +191,8 @@ final class DatabasePoolsExtensionTest {
                 assertFalse(pool.isClosed());
                 assertNull(pool.getHikariPoolMXBean(), "Obtaining the lazy datasource must not open MySQL connections");
             }
-            assertSame(auth, Databases.AUTH.getDataSource());
-            assertSame(api, Databases.API.getDataSource());
+            assertSame(auth, pool(Databases.AUTH.getDataSource()));
+            assertSame(api, pool(Databases.API.getDataSource()));
         }
 
         void checkClosed() {

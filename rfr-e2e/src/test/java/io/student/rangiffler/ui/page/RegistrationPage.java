@@ -5,7 +5,9 @@ import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Page.GetByRoleOptions;
 import com.microsoft.playwright.assertions.PlaywrightAssertions;
 import com.microsoft.playwright.options.AriaRole;
+import io.qameta.allure.Param;
 import io.qameta.allure.Step;
+import io.qameta.allure.model.Parameter;
 import io.student.rangiffler.config.TestConfig;
 import io.student.rangiffler.ui.component.CredentialsForm;
 
@@ -26,8 +28,12 @@ public final class RegistrationPage {
     signInLink = page.getByRole(AriaRole.LINK, new GetByRoleOptions().setName(AuthLabel.SIGN_IN.text()));
   }
 
-  @Step("Заполнить форму регистрации: {username} / {password} / {passwordConfirmation}")
-  public RegistrationPage fillRegistrationForm(String username, String password, String passwordConfirmation) {
+  @Step("Заполнить форму регистрации для {username}")
+  public RegistrationPage fillRegistrationForm(
+      String username,
+      @Param(mode = Parameter.Mode.HIDDEN) String password,
+      @Param(mode = Parameter.Mode.HIDDEN) String passwordConfirmation
+  ) {
     credentialsForm.fillRegistrationCredentials(username, password, passwordConfirmation);
     return this;
   }

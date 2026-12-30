@@ -15,7 +15,23 @@ E2E-тесты Rangiffler: JUnit Jupiter 6.1.3, Playwright Java 1.63, Allure 3 �
 ./gradlew :rfr-e2e:allureReport
 ```
 
-Отчёт Allure: `rfr-e2e/build/reports/allure-report/allureReport/index.html`.
+## Отчёт Allure 3
+
+После запуска тестов выполните `.\gradlew.bat :rfr-e2e:allureReport` из корня проекта. В `rfr-e2e/build/reports/allure-report/allureReport/` появятся HTML-отчёт `index.html` и сводка `failures.md`. Задача очищает каталог отчёта при генерации и учитывает изменения плагина. Исходные JSON в `rfr-e2e/build/allure-results` могут сохраняться между запусками. Для разбора одного прогона заранее сохраните предыдущие результаты отдельно.
+
+[allurerc.mjs](allurerc.mjs) подключает отчёт `awesome` и две категории ошибок. В `visual` попадают тесты со статусом `failed` и `ScreenshotMismatchError` в стеке. В `stand` попадают `failed` и `broken` с сетевыми ошибками Playwright, отказом в подключении или ошибкой соединения MySQL. Для остальных действуют стандартные категории Allure.
+
+[failures-plugin.mjs](failures-plugin.mjs) группирует падения по категории и первой содержательной строке сообщения. Для Playwright берётся строка `message='…'`. Заголовок ограничен 120 символами, в абсолютных путях остаются два последних сегмента. Под каждым тестом идут относительные ссылки на результат, контейнеры с фикстурами и повторные попытки. В конце отдельно показаны глобальные ошибки из `*-globals.json`, например сбой до запуска тестов класса. При копировании отчёта сохраняйте расположение каталога результатов относительно него.
+
+Для проверки плагина после установки Allure через Gradle выполните `.\rfr-e2e\build\allure\node\node.exe --test rfr-e2e/failures-plugin.test.mjs`. Проверка читает синтетические результаты в отдельном каталоге и не требует стенда.
+
+### Фикстуры, SQL и маскировка
+
+`UserExtension` оборачивает корневую фикстуру каждого `@User` в `AllureUserFixture` до регистрации в Store. Создание и удаление пользователя видны как отдельные фикстуры с SQL всего дерева связей. Один и тот же `P6DataSource` используется клиентом и менеджером транзакций. Владельцем Hikari-пулов остаётся `DatabasePoolsExtension`. p6spy не пишет `spy.log`.
+
+`AllureSql` добавляет запросы в текущий шаг, тест или фикстуру. Ошибка SQL отмечается как `FAILED`. В запросах с полем `password` вместо значений остаются плейсхолдеры. Пароли в шагах входа и регистрации помечены `@Param(mode = Parameter.Mode.HIDDEN)`. Слушатель `SecretRedaction` заменяет значения `HIDDEN` и `MASKED` на `******` в параметрах, названиях, сообщениях, стеках ошибок и полях сравнения `actual` и `expected` в пределах результата или контейнера. Вложения и ранее записанные файлы он не обрабатывает.
+
+## Выбор тестов
 
 Задача `:rfr-e2e:test` по умолчанию исключает тесты с тегом `ui`. Фильтр `--tests` позволяет запустить выбранный UI-тест напрямую. Браузерная проба `BrowserDimensionsTest` работает без стенда.
 
@@ -70,7 +86,8 @@ E2E-тесты Rangiffler: JUnit Jupiter 6.1.3, Playwright Java 1.63, Allure 3 �
 | `network` | `GqlStubs` перехватывает GraphQL-операции в одном браузерном контексте. `hold` удерживает запрос, `shouldReturnBody` возвращает подготовленный ответ, `error` моделирует ошибку, `shouldPatchBody` меняет значения настоящего ответа по JSON Path и отменяет запрос при отсутствии совпадений |
 | `session` | `GuestSession` и `UserSession` для параметров UI-тестов, `fixture` — владельцы дополнительных браузерных контекстов |
 | `data` | `TestUser`, `TearDown` |
-| `data.fixture` | `UserRequest`, `UserFixture`, `SingleUserFixture`, `UserWithRelationsFixture`, `Relation` и `StaticUserFixture` |
+| `data.fixture` | `UserRequest`, `UserFixture`, `AllureUserFixture`, `SingleUserFixture`, `UserWithRelationsFixture`, `Relation` и `StaticUserFixture` |
+| `report` | `SecretRedaction` обрабатывает результаты тестов и контейнеры перед записью Allure |
 | `data.db` | `Databases` с ленивыми Hikari-пулами (максимум четыре соединения на схему), `Jdbc`, модели и операции для профилей, учётных записей и связей |
 | `utils` | `RandomDataUtils` — генерация тестовых имён и паролей |
 | `ui` | `page` — Page Objects, `component` — общие части страниц |

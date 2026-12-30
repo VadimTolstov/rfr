@@ -1,7 +1,12 @@
 package io.student.rangiffler.data.db;
 
-import io.student.rangiffler.config.TestConfig;
+import com.p6spy.engine.event.CompoundJdbcEventListener;
+import com.p6spy.engine.event.DefaultEventListener;
+import com.p6spy.engine.spy.P6DataSource;
 import com.zaxxer.hikari.HikariDataSource;
+import io.qameta.allure.Allure;
+import io.student.rangiffler.config.TestConfig;
+import java.util.List;
 import javax.sql.DataSource;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -11,7 +16,8 @@ public enum Databases {
   API("rangiffler-api");
 
   private final String schema;
-  private HikariDataSource dataSource;
+  private HikariDataSource pool;
+  private DataSource dataSource;
   private DataSourceTransactionManager transactionManager;
 
   Databases(String schema) {
@@ -32,12 +38,18 @@ public enum Databases {
 
   public synchronized DataSource dataSource() {
     if (dataSource == null) {
-      dataSource = new HikariDataSource();
-      dataSource.setJdbcUrl(TestConfig.dbUrl(schema));
-      dataSource.setUsername(TestConfig.dbUser());
-      dataSource.setPassword(TestConfig.dbPassword());
-      dataSource.setMaximumPoolSize(4);
-      dataSource.setPoolName("rfr-e2e-" + schema);
+      HikariDataSource source = new HikariDataSource();
+      source.setJdbcUrl(TestConfig.dbUrl(schema));
+      source.setUsername(TestConfig.dbUser());
+      source.setPassword(TestConfig.dbPassword());
+      source.setMaximumPoolSize(4);
+      source.setPoolName("rfr-e2e-" + schema);
+      P6DataSource proxy = new P6DataSource(source);
+      proxy.setJdbcEventListenerFactory(() -> new CompoundJdbcEventListener(
+          List.of(DefaultEventListener.INSTANCE, new AllureSql(Allure.getLifecycle()))
+      ));
+      pool = source;
+      dataSource = proxy;
     }
     return dataSource;
   }
@@ -50,10 +62,11 @@ public enum Databases {
   }
 
   public synchronized void close() {
-    if (dataSource != null) {
+    if (pool != null) {
       try {
-        dataSource.close();
+        pool.close();
       } finally {
+        pool = null;
         dataSource = null;
         transactionManager = null;
       }
