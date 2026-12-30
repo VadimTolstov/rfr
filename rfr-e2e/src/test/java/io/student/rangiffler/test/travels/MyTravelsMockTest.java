@@ -68,7 +68,7 @@ public final class MyTravelsMockTest {
     void countryFilterNarrowsFeedUntilReset(@User TestUser user, Page page) {
         TravelsLogin.open(page, user)
                 .filterByCountry(MockPhoto.AMSTERDAM.country())
-                .checkThatCardCount(99)
+                .checkThatCardCount(1)
                 .checkThatCards(List.of(MockPhoto.AMSTERDAM))
                 .checkThatCountryFilter(MockPhoto.AMSTERDAM.country())
                 .clickResetCountryFilter(MockPhoto.AMSTERDAM.country())
