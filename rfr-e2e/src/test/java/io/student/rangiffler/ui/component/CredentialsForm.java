@@ -18,7 +18,7 @@ public final class CredentialsForm {
   }
 
   @Step("Заполнить форму входа для {username}")
-  public CredentialsForm fillLoginCredentials(String username, @Param(mode = Parameter.Mode.HIDDEN) String password) {
+  public CredentialsForm fillLoginCredentials(String username, @Param(mode = Parameter.Mode.MASKED) String password) {
     usernameInput.fill(username);
     passwordInput.fill(password);
     return this;
@@ -27,8 +27,8 @@ public final class CredentialsForm {
   @Step("Заполнить форму регистрации для {username}")
   public CredentialsForm fillRegistrationCredentials(
       String username,
-      @Param(mode = Parameter.Mode.HIDDEN) String password,
-      @Param(mode = Parameter.Mode.HIDDEN) String passwordConfirmation
+      @Param(mode = Parameter.Mode.MASKED) String password,
+      @Param(mode = Parameter.Mode.MASKED) String passwordConfirmation
   ) {
     usernameInput.fill(username);
     passwordInput.fill(password);

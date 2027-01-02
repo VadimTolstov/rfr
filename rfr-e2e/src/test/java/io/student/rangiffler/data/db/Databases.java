@@ -16,9 +16,9 @@ public enum Databases {
   API("rangiffler-api");
 
   private final String schema;
-  private HikariDataSource pool;
-  private DataSource dataSource;
-  private DataSourceTransactionManager transactionManager;
+  private volatile HikariDataSource pool;
+  private volatile DataSource dataSource;
+  private volatile DataSourceTransactionManager transactionManager;
 
   Databases(String schema) {
     this.schema = schema;

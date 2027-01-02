@@ -31,8 +31,8 @@ public final class RegistrationPage {
   @Step("Заполнить форму регистрации для {username}")
   public RegistrationPage fillRegistrationForm(
       String username,
-      @Param(mode = Parameter.Mode.HIDDEN) String password,
-      @Param(mode = Parameter.Mode.HIDDEN) String passwordConfirmation
+      @Param(mode = Parameter.Mode.MASKED) String password,
+      @Param(mode = Parameter.Mode.MASKED) String passwordConfirmation
   ) {
     credentialsForm.fillRegistrationCredentials(username, password, passwordConfirmation);
     return this;

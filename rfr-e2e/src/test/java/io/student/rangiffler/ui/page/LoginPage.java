@@ -47,13 +47,13 @@ public final class LoginPage {
   }
 
   @Step("Заполнить форму входа для {username}")
-  public LoginPage fillLoginForm(String username, @Param(mode = Parameter.Mode.HIDDEN) String password) {
+  public LoginPage fillLoginForm(String username, @Param(mode = Parameter.Mode.MASKED) String password) {
     credentialsForm.fillLoginCredentials(username, password);
     return this;
   }
 
   @Step("Войти в Rangiffler как {username}")
-  public MainPage loginAs(String username, @Param(mode = Parameter.Mode.HIDDEN) String password) {
+  public MainPage loginAs(String username, @Param(mode = Parameter.Mode.MASKED) String password) {
     return fillLoginForm(username, password).clickSignIn();
   }
 

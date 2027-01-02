@@ -10,32 +10,47 @@ const UNCATEGORIZED = "Без категории";
 /** Writes a Markdown index of Allure failures and their source artifacts. */
 export default class FailuresPlugin {
   #results;
+  #links;
 
   constructor(options = {}) {
     if (!options.results) {
       throw new Error("Failures plugin needs the results option with the allure-results directory");
     }
     this.#results = options.results;
+    this.#links = options.links;
   }
 
   async done(context, store) {
     const files = await readdir(this.#results);
     const containers = await fixtures(this.#results, files);
     const tests = await store.allTestResults();
-    const failures = tests.filter((test) => FAILED.has(test.status));
+    const failures = tests.filter((test) => FAILED.has(test.status) && test.resolution !== "issue");
+    const known = tests.filter((test) => FAILED.has(test.status) && test.resolution === "issue");
     const entries = await Promise.all(failures.map(async (test) => ({
       test,
       category: matchCategory(context.categories ?? [], extractErrorMatchingData(test))?.name ?? UNCATEGORIZED,
-      message: headline(test.error?.message),
+      message: headline(test.error?.message, test.error?.trace),
       retries: await store.retriesByTr(test),
     })));
     const link = (file) => `[${file}](${relative(context.output, join(this.#results, file)).split(sep).join("/")})`;
+    const issues = await Promise.all(known.map(async (result) => {
+      const issue = await store.resolutionIssueByTestResultId(result.id);
+      const template = this.#links?.[issue?.type];
+      if (!issue || !template) {
+        throw new Error(`Configure the resolution link for ${result.fullName ?? result.name}`);
+      }
+      return [
+        ...test({ test: result, retries: await store.retriesByTr(result) }, containers, link),
+        `  - [#${issue.id}](${template.urlTemplate.replace("%s", encodeURIComponent(issue.id))})`,
+      ];
+    }));
     const order = [...(context.categories ?? []).map((definition) => definition.name), UNCATEGORIZED];
     const lines = [
       `# Падения: ${failures.length} из ${tests.length}`,
       "",
       `Результаты: \`${relative(context.output, this.#results).split(sep).join("/")}\`, ссылки ведут на JSON Allure относительно этого файла.`,
       ...order.flatMap((name) => section(name, entries.filter((entry) => entry.category === name), containers, link)),
+      ...(issues.length ? ["", `## Известные проблемы — ${issues.length}`, "", ...issues.flat()] : []),
       ...globals(await errors(this.#results, files), link),
     ];
     await writeFile(join(context.output, "failures.md"), `${lines.join("\n")}\n`);
@@ -65,8 +80,10 @@ const section = (name, entries, containers, link) => {
 
 const test = ({ test, retries }, containers, link) => {
   const file = test.sourceMetadata?.metadata?.originalFileName;
+  const step = test.steps.find((item) => item.type === "step" && FAILED.has(item.status));
   return [
     `- **${test.status}** \`${test.fullName ?? test.name}\` — ${test.name}`,
+    ...(step ? [`  - шаг: ${headline(step.name)}`] : []),
     ...(file ? [`  - результат: ${link(file)}`] : []),
     ...(containers.get(uuid(file)) ?? []).map((container) => `  - фикстуры: ${link(container.file)} — ${container.fixtures}`),
     ...retries
@@ -82,7 +99,11 @@ const globals = (errors, link) => errors.length === 0
 const HEADLINE = 120;
 const PATH = /(?<=^|\s)(?:[A-Za-z]:)?[\\/](?:[^\\/:,;\r\n]*[^\s\\/:,;][\\/])*[^\s\\/:,;]+/g;
 
-const headline = (message) => {
+const headline = (message, trace) => {
+  const column = trace?.match(/^Caused by: java\.sql\.SQLSyntaxErrorException: (Unknown column '[\w.]+' in 'field list')$/m);
+  if (column) {
+    return shortened(column[1]);
+  }
   const lines = (message ?? "").split("\n").map((line) => line.trim());
   const line = lines.map((text) => text.match(/^message='(.+)$/)?.[1]).find(Boolean) ?? lines.find(Boolean);
   return line ? shortened(line.replace(PATH, (path) => `…/${path.split(/[\\/]/).slice(-2).join("/")}`))
