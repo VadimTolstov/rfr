@@ -1,6 +1,6 @@
 # Проверки ДЗ 09
 
-Команды выполнялись из корня на Windows. В таблице приведены аргументы `.\gradlew.bat`. Перед сменой выборки исходные результаты Allure сохранялись отдельно, без удаления. Для отчётов Б4 и A/B несколько запусков намеренно пишут в общую выборку.
+Команды выполнялись из корня на Windows. В таблице приведены аргументы `.\gradlew.bat`. Перед сменой выборки исходные результаты Allure сохранялись отдельно, без удаления. Для Б4 и первоначального эксперимента использовались несколько запусков. Итоговый A/B от 2 января основан на одном запуске, описанном ниже.
 
 | Команда | Наблюдение |
 | --- | --- |
@@ -10,8 +10,8 @@
 | `:rfr-e2e:e2e --tests '*FriendshipActionsTest.shouldRemoveFriendAsRequester' --tests '*MyTravelsMockTest.countryFilterNarrowsFeedUntilReset' --tests '*FriendshipActionsTest.recipientSeesInvitation'` | 2 ожидаемых падения из 3, ошибка SQL и неверный размер ленты |
 | `:rfr-e2e:test --tests '*FriendshipActionsTest.shouldAcceptInvitation' -Drfr.standCheck=false` | 1 ожидаемый сбой при выключенном Vite. После него в `rfr-gql-client` выполнено `npm run dev -- --host localhost` |
 | `:rfr-e2e:allureReport` | Успех, [разбор трёх падений](B4.md). Скриншоты сняты через Playwright MCP |
-| `:rfr-e2e:e2e --tests '*MainPageTest' --tests '*MyTravelsVisualTest$Light.cardMatchesBaseline' --tests '*MyTravelsMockTest.cardMatchesAriaSnapshot' --tests '*LoginNegativeTest' --tests '*GuestSessionIsolationTest' --tests '*ProfileTest'` | Ещё 16 тестов, 2 запланированных падения. Суммарно 5 из 20 для A/B |
-| `:rfr-e2e:allureReport --offline` | Успех, собрана выборка для [замеров](benchmark.md) |
+| `:rfr-e2e:e2e --tests '*MainPageTest' --tests '*MyTravelsVisualTest$Light.cardMatchesBaseline' --tests '*MyTravelsMockTest.cardMatchesAriaSnapshot' --tests '*LoginNegativeTest' --tests '*GuestSessionIsolationTest' --tests '*ProfileTest'` | Ещё 16 тестов, 2 запланированных падения. Суммарно 5 из 20 для первого эксперимента, исключённого из итоговой оценки |
+| `:rfr-e2e:allureReport --offline` | Успех, собрана первоначальная выборка |
 | `:rfr-e2e:test` | 87 прошли, пропусков нет. Набор включает интеграционные проверки с БД |
 | `e2e` до включения теста фото | Успех, 87 прошли и 1 исходный пропуск |
 | `:rfr-e2e:e2e --tests '*PhotoDeletionTest'` | Два ожидаемых падения. В первом после перезагрузки виден Амстердам. Во втором искусственно проверено отсутствие Парижа (`bbccbd4`, откат `d592899`) |
@@ -21,7 +21,7 @@
 
 Для проверки плагина выполнено `.\rfr-e2e\build\allure\node\node.exe --test rfr-e2e/failures-plugin.test.mjs`. Проверка категорий прошла. Первая версия проверки resolutions дала 7 новых падений вместо 6, поскольку Allure читает правила из первого аргумента `resolveConfig`. После исправления тест прошёл. В отдельной проверке `getResolutionByRules` на двух реальных JSON с тестовым идентификатором issue вернул `issue` для Амстердама и не нашёл правила для Парижа.
 
-Обе точки входа skill прошли `quick_validate.py`. Для A/B выполнено шесть успешных независимых запусков Codex CLI. [Ответы](answers.md) сохранены отдельно.
+Обе точки входа skill прошли `quick_validate.py`. История первой серии измерений сохранена в коммите `03fbc58`.
 
 ### Итог после включения проверки удаления
 
@@ -42,4 +42,21 @@
 | `AllureReport` с той же конфигурацией для сохранённого результата Парижа | 1 новое падение из 1, категория Product errors, массив resolutionIssues пуст |
 | Playwright в локальном Chromium | В карточке Амстердама есть вкладка Resolutions с номером 13 и типом github. В карточке Парижа такой вкладки нет |
 
-После доработки плагина выполнен седьмой запуск Codex CLI, [контроль A4](benchmark.md). Его результат не входит в средние по исходным шести запускам.
+### Повторный A/B от 2 января 2027
+
+Ветка `hw-9`, исходный коммит `03fbc58`. Один временный коммит `72f872a` внес четыре изменения. В группе из 24 тестов они вызвали пять новых падений. Шестой сбой воспроизводит #13. Каталог предыдущего прогона сохранён отдельно до запуска.
+
+```powershell
+.\check-code.bat
+.\gradlew.bat :rfr-e2e:e2e --offline --tests '*MainPageTest' --tests '*MyTravelsVisualTest$Light.cardMatchesBaseline' --tests '*PhotoDeletionTest' --tests '*FriendshipActionsTest' --tests '*LoginNegativeTest' --tests '*ProfileTest' --tests '*MyTravelsMockTest.cardMatchesAriaSnapshot' --tests '*MyTravelsMockTest.countryFilterNarrowsFeedUntilReset' --tests '*GuestSessionIsolationTest'
+.\gradlew.bat :rfr-e2e:allureReport --offline --rerun
+git revert --no-edit 72f872a
+git diff --exit-code 03fbc58 c8e0fa0
+```
+
+- Компиляция успешна. E2E вернул код 1. В XML и Allure совпадают шесть неуспешных тестов, остальные 18 прошли. Пропусков нет.
+- Сборка отчёта успешна. В сводке пять новых падений и одна известная проблема. Оба падения в категории data образовали одну группу.
+- Откат `c8e0fa0` восстановил исходное дерево. Код возврата сравнения 0.
+- Команда `.\rfr-e2e\build\allure\node\node.exe --test rfr-e2e/failures-plugin.test.mjs` до правки плагина выявила объединение трёх ошибок двух разных колонок. После правки прошла 1 проверка из 1. В разделе data получились группы из двух и одного сбоя с именами колонок и отдельная ошибка без вложенной причины.
+- Повторная сборка отчёта той же командой на исходных JSON изменила только заголовок группы data. Для A, B и A4 проверено совпадение SHA-256 всех 59 JSON. Подробнее в [методике](benchmark.md) и [ответах](answers.md).
+- Два раунда независимого ревью `test-reviewer`. В первом проверены изоляция поломок и XML, во втором — откат и изменение плагина. По замечанию второго раунда в README уточнены допустимые символы идентификатора колонки. Ревьюер сам тесты не запускал.

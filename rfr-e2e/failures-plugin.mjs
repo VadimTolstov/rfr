@@ -29,7 +29,7 @@ export default class FailuresPlugin {
     const entries = await Promise.all(failures.map(async (test) => ({
       test,
       category: matchCategory(context.categories ?? [], extractErrorMatchingData(test))?.name ?? UNCATEGORIZED,
-      message: headline(test.error?.message),
+      message: headline(test.error?.message, test.error?.trace),
       retries: await store.retriesByTr(test),
     })));
     const link = (file) => `[${file}](${relative(context.output, join(this.#results, file)).split(sep).join("/")})`;
@@ -99,7 +99,11 @@ const globals = (errors, link) => errors.length === 0
 const HEADLINE = 120;
 const PATH = /(?<=^|\s)(?:[A-Za-z]:)?[\\/](?:[^\\/:,;\r\n]*[^\s\\/:,;][\\/])*[^\s\\/:,;]+/g;
 
-const headline = (message) => {
+const headline = (message, trace) => {
+  const column = trace?.match(/^Caused by: java\.sql\.SQLSyntaxErrorException: (Unknown column '[\w.]+' in 'field list')$/m);
+  if (column) {
+    return shortened(column[1]);
+  }
   const lines = (message ?? "").split("\n").map((line) => line.trim());
   const line = lines.map((text) => text.match(/^message='(.+)$/)?.[1]).find(Boolean) ?? lines.find(Boolean);
   return line ? shortened(line.replace(PATH, (path) => `…/${path.split(/[\\/]/).slice(-2).join("/")}`))

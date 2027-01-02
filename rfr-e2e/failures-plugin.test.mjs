@@ -29,6 +29,12 @@ test("Allure groups failures and links to the current result, fixtures, retries 
   await result("login", "login", "broken", "Playwright\nmessage='Connection refused", "net::ERR_CONNECTION_REFUSED");
   await result("mysql", "mysql", "broken", "Database offline", "BadSqlGrammarException: CommunicationsException");
   await result("friend", "friend", "broken", "Invalid column", "SQLSyntaxErrorException");
+  const insert = "PreparedStatementCallback; bad SQL grammar [INSERT INTO friendship";
+  const missing = (column) => "BadSqlGrammarException\r\n" +
+    `Caused by: java.sql.SQLSyntaxErrorException: Unknown column '${column}' in 'field list'\r\n`;
+  await result("requester", "requester", "broken", insert, missing("requester_typo_id"));
+  await result("recipient", "recipient", "broken", insert, missing("requester_typo_id"));
+  await result("address", "address", "broken", insert, missing("addressee_typo_id"));
   const deletion = photoDeletion("42");
   const message = 'Locator expected to have count\nExpected: 0\nReceived: 1\n\nCall log:\ngetByText("Амстердам!")';
   await result("known", deletion.testCaseId[0], "failed", message, "");
@@ -59,7 +65,7 @@ test("Allure groups failures and links to the current result, fixtures, retries 
   await report.readDirectory(results);
   await report.done();
   const markdown = await readFile(join(output, "failures.md"), "utf8");
-  assert.match(markdown, /^# Падения: 7 из 9$/m);
+  assert.match(markdown, /^# Падения: 10 из 12$/m);
   const [fresh, known] = markdown.split("## Известные проблемы — 1");
   assert.match(fresh, /other-result\.json/);
   assert.match(fresh, /paris-result\.json/);
@@ -71,7 +77,10 @@ test("Allure groups failures and links to the current result, fixtures, retries 
   assert.doesNotMatch(markdown, /шаг: Open feed/);
   assert.match(markdown, /## stand — 2/);
   assert.match(markdown, /### Connection refused — 1/);
-  assert.match(markdown, /## data — 1\n\n### Invalid column — 1/);
+  const data = markdown.split("## data — 4\n")[1].split("\n## ")[0];
+  assert.match(data, /### Invalid column — 1/);
+  assert.match(data, /### Unknown column 'requester_typo_id' in 'field list' — 2/);
+  assert.match(data, /### Unknown column 'addressee_typo_id' in 'field list' — 1/);
   assert.match(markdown, /результат: \[feed-result.json\]\(\.\.\/results\/feed-result.json\)/);
   assert.match(markdown, /ретрай broken: \[previous-result.json\]\(\.\.\/results\/previous-result.json\)/);
   assert.match(markdown, /фикстуры: \[setup-container.json\]\(\.\.\/results\/setup-container.json\) — «Prepare» broken/);
