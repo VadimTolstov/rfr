@@ -15,7 +15,7 @@ final class TravelsVisualSteps {
 
   void checkCard(Page page, TestUser user) {
     TravelsLogin.open(page, user)
-      .card(MockPhoto.AMSTERDAM.description())
+      .card(MockPhoto.PARIS.description())
       .checkThatScreenshot("travels-card-paris-" + theme);
   }
 

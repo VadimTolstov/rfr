@@ -17,7 +17,7 @@ public final class MainPageTest {
       .header()
       .checkThatDrawerAriaSnapshot(false)
       .openDrawer()
-      .checkThatDrawerAriaSnapshot(false);
+      .checkThatDrawerAriaSnapshot(true);
   }
 
   @Test
@@ -33,7 +33,6 @@ public final class MainPageTest {
   @Test
   @DisplayName("Успешное отображение главной страницы после входа")
   void shouldOpenMainPageAfterLogin(@User TestUser user, Page page) {
-    page.route("**/*", route -> route.abort("connectionrefused"));
     new LoginPage(page)
         .open()
         .clickLogin()
